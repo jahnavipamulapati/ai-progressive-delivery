@@ -1,0 +1,9 @@
+# AI-Assisted Progressive Delivery on Kubernetes
+
+Work in progress. Canary releases with automatic rollback, SLO burn-rate alerts,
+and an AI agent that diagnoses incidents and drafts postmortems.
+
+## Progress
+
+- [x] Day 1: sample app with metrics and fault toggles
+- [ ] Day 2: container and kind cluster
