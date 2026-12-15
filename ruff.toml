@@ -1,0 +1,3 @@
+# Tell Ruff where first-party code lives, so results are the same
+# no matter which folder it is run from.
+src = ["app"]
