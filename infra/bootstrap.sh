@@ -31,4 +31,7 @@ kubectl rollout status deployment/argocd-server -n argocd --timeout=300s
 kubectl rollout status deployment/argocd-repo-server -n argocd --timeout=300s
 kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=300s
 
+echo "==> App (GitOps)"
+kubectl apply -f "$ROOT/gitops/app.yaml"
+
 echo "==> Done. Later days add monitoring here. The app image comes from GHCR."
