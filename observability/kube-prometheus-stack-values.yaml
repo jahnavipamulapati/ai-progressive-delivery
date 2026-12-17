@@ -1,0 +1,33 @@
+# Settings for kube-prometheus-stack on the local kind cluster.
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    # Pick up ServiceMonitors, PodMonitors and alert rules from any
+    # namespace, without needing a "release: monitoring" label.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi
+      limits:
+        memory: 1Gi
+
+# kind only exposes these control-plane endpoints on localhost, so Prometheus
+# cannot scrape them. Disabling them avoids permanent false alerts.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+# node-exporter fails to start on kind with the default root mount.
+prometheus-node-exporter:
+  hostRootFsMount:
+    enabled: false

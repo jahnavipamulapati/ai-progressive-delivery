@@ -18,3 +18,7 @@ faults:
 
 canary:
   pauseSeconds: 30
+
+metrics:
+  enabled: true
+  interval: 15s
