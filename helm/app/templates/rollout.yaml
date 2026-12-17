@@ -1,0 +1,63 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: {{ .Chart.Name }}
+  labels:
+    app: {{ .Chart.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}
+  strategy:
+    canary:
+      steps:
+        - setWeight: 20
+        - pause:
+            duration: {{ .Values.canary.pauseSeconds }}s
+        - setWeight: 50
+        - pause:
+            duration: {{ .Values.canary.pauseSeconds }}s
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}
+    spec:
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: APP_VERSION
+              value: {{ .Values.app.version | quote }}
+            - name: ERROR_RATE
+              value: {{ .Values.faults.errorRate | quote }}
+            - name: LATENCY_MS
+              value: {{ .Values.faults.latencyMs | quote }}
+            - name: LEAK_KB_PER_REQUEST
+              value: {{ .Values.faults.leakKbPerRequest | quote }}
+            - name: CRASH_ON_START
+              value: {{ .Values.faults.crashOnStart | quote }}
+            - name: DB_PORT
+              value: {{ .Values.faults.dbPort | quote }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

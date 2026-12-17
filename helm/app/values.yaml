@@ -1,0 +1,20 @@
+replicaCount: 5
+
+image:
+  repository: ghcr.io/jahnavipamulapati/sample-app
+  # Always a full commit SHA published by CI. Never use latest.
+  tag: 7c4069b82f9e8556f0699b9a77c5aa348b40f79a
+
+app:
+  version: "1.0.0"
+
+# Fault toggles. These simulate a bad release when changed.
+faults:
+  errorRate: "0"
+  latencyMs: "0"
+  leakKbPerRequest: "0"
+  crashOnStart: "false"
+  dbPort: "5432"
+
+canary:
+  pauseSeconds: 30
