@@ -63,6 +63,12 @@ LEAKED = Gauge("app_leaked_bytes", "Bytes held by the simulated memory leak")
 APP_INFO = Gauge("app_info", "Running app version", ["version"])
 APP_INFO.labels(version=VERSION).set(1)
 
+# Create the series for the main endpoint at startup, at value 0. Otherwise the
+# first error creates the 500 series already at 1, and rate() cannot see it.
+for _status in ("200", "500"):
+    REQUESTS.labels("GET", "/api/items", _status)
+LATENCY.labels("GET", "/api/items")
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):

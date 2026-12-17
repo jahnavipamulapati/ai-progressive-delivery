@@ -1,3 +1,6 @@
+import pathlib
+import subprocess
+import sys
 import time
 
 import pytest
@@ -88,3 +91,18 @@ def test_reset_restores_defaults():
 def test_invalid_fault_value_rejected():
     r = client.post("/admin/faults", json={"error_rate": 5})
     assert r.status_code == 422
+
+
+def test_500_series_exists_at_startup_with_value_zero():
+    # Run in a separate process, so no earlier test has touched the counters.
+    app_dir = pathlib.Path(main.__file__).parent
+    code = (
+        "import main; from prometheus_client import generate_latest; "
+        "print(generate_latest().decode())"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=app_dir, capture_output=True, text=True, check=True,
+    ).stdout
+    assert 'http_requests_total{method="GET",path="/api/items",status="500"} 0.0' in out
+    assert 'http_requests_total{method="GET",path="/api/items",status="200"} 0.0' in out
