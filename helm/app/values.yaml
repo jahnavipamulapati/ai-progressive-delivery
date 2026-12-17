@@ -3,10 +3,10 @@ replicaCount: 5
 image:
   repository: ghcr.io/jahnavipamulapati/sample-app
   # Always a full commit SHA published by CI. Never use latest.
-  tag: 7c4069b82f9e8556f0699b9a77c5aa348b40f79a
+  tag: 691f6e280c748d0b928abecb70be28db6069e61b
 
 app:
-  version: "1.0.0"
+  version: "1.0.1"
 
 # Fault toggles. These simulate a bad release when changed.
 faults:
