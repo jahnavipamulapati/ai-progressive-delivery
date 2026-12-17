@@ -1,0 +1,18 @@
+# Loki (log storage) and Promtail (log shipper) for the local kind cluster.
+# Grafana is already installed by kube-prometheus-stack, so it stays off here.
+loki:
+  enabled: true
+  # Prometheus is the default datasource in Grafana. Two defaults make Grafana
+  # refuse to start, so Loki must not claim to be one.
+  isDefault: false
+  persistence:
+    enabled: true
+    size: 2Gi
+  config:
+    table_manager:
+      retention_deletes_enabled: true
+      retention_period: 48h
+promtail:
+  enabled: true
+grafana:
+  enabled: false
