@@ -1,0 +1,85 @@
+rule_files:
+- rules.yaml
+evaluation_interval: 30s
+tests:
+- name: 'full outage after a healthy hour: fast burn fires after about 5 minutes'
+  interval: 15s
+  input_series:
+  - series: http_requests_total{job="sample-app",path="/api/items",status="200"}
+    values: 0+60x240 14400+0x80
+  - series: http_requests_total{job="sample-app",path="/api/items",status="500"}
+    values: 0+0x240 60+60x80
+  alert_rule_test:
+  - eval_time: 3780s
+    alertname: SampleAppErrorBudgetFastBurn
+    exp_alerts: []
+  - eval_time: 4020s
+    alertname: SampleAppErrorBudgetFastBurn
+    exp_alerts:
+    - exp_labels:
+        severity: page
+        slo: availability
+      exp_annotations:
+        summary: sample-app is burning its error budget fast
+        description: The error ratio over both 1h and 5m is more than 14.4 times what
+          the 99.5% availability SLO allows.
+- name: '5 percent steady errors (10x burn): slow burn fires, fast burn does not'
+  interval: 15s
+  input_series:
+  - series: http_requests_total{job="sample-app",path="/api/items",status="200"}
+    values: 0+57x1680
+  - series: http_requests_total{job="sample-app",path="/api/items",status="500"}
+    values: 0+3x1680
+  alert_rule_test:
+  - eval_time: 1200s
+    alertname: SampleAppErrorBudgetSlowBurn
+    exp_alerts:
+    - exp_labels:
+        severity: ticket
+        slo: availability
+      exp_annotations:
+        summary: sample-app is steadily burning its error budget
+        description: The error ratio over both 6h and 30m is more than 6 times what
+          the 99.5% availability SLO allows.
+  - eval_time: 1200s
+    alertname: SampleAppErrorBudgetFastBurn
+    exp_alerts: []
+- name: 'healthy traffic: no alerts'
+  interval: 15s
+  input_series:
+  - series: http_requests_total{job="sample-app",path="/api/items",status="200"}
+    values: 0+60x480
+  - series: http_requests_total{job="sample-app",path="/api/items",status="500"}
+    values: 0+0x480
+  alert_rule_test:
+  - eval_time: 7000s
+    alertname: SampleAppErrorBudgetFastBurn
+    exp_alerts: []
+  - eval_time: 7000s
+    alertname: SampleAppErrorBudgetSlowBurn
+    exp_alerts: []
+  - eval_time: 7000s
+    alertname: SampleAppHighLatencyP95
+    exp_alerts: []
+- name: 'every request takes 1 second: latency alert fires'
+  interval: 15s
+  input_series:
+  - series: http_request_duration_seconds_bucket{job="sample-app",path="/api/items",le="0.5"}
+    values: 0+0x60
+  - series: http_request_duration_seconds_bucket{job="sample-app",path="/api/items",le="1"}
+    values: 0+60x60
+  - series: http_request_duration_seconds_bucket{job="sample-app",path="/api/items",le="+Inf"}
+    values: 0+60x60
+  alert_rule_test:
+  - eval_time: 120s
+    alertname: SampleAppHighLatencyP95
+    exp_alerts: []
+  - eval_time: 600s
+    alertname: SampleAppHighLatencyP95
+    exp_alerts:
+    - exp_labels:
+        severity: page
+        slo: latency
+      exp_annotations:
+        summary: sample-app p95 latency is above the SLO
+        description: The p95 latency of /api/items over 5m is above the 500 ms target.

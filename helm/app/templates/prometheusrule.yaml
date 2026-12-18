@@ -1,0 +1,73 @@
+{{- if .Values.slo.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Chart.Name }}-slo
+  labels:
+    app: {{ .Chart.Name }}
+spec:
+  groups:
+    # Recording rules come first in the same group, so the alerts below always
+    # read values from the same evaluation round.
+    - name: sample-app-slo
+      rules:
+        - record: sli:http_error_ratio:rate5m
+          expr: |
+            sum(rate(http_requests_total{job="sample-app",path="/api/items",status=~"5.."}[5m]))
+            /
+            sum(rate(http_requests_total{job="sample-app",path="/api/items"}[5m]))
+        - record: sli:http_error_ratio:rate30m
+          expr: |
+            sum(rate(http_requests_total{job="sample-app",path="/api/items",status=~"5.."}[30m]))
+            /
+            sum(rate(http_requests_total{job="sample-app",path="/api/items"}[30m]))
+        - record: sli:http_error_ratio:rate1h
+          expr: |
+            sum(rate(http_requests_total{job="sample-app",path="/api/items",status=~"5.."}[1h]))
+            /
+            sum(rate(http_requests_total{job="sample-app",path="/api/items"}[1h]))
+        - record: sli:http_error_ratio:rate6h
+          expr: |
+            sum(rate(http_requests_total{job="sample-app",path="/api/items",status=~"5.."}[6h]))
+            /
+            sum(rate(http_requests_total{job="sample-app",path="/api/items"}[6h]))
+
+        # Fast burn: spends 2% of a 30-day error budget in 1 hour. Page someone.
+        - alert: SampleAppErrorBudgetFastBurn
+          expr: |
+            sli:http_error_ratio:rate1h > ({{ .Values.slo.fastBurnFactor }} * {{ .Values.slo.errorBudget }})
+            and
+            sli:http_error_ratio:rate5m > ({{ .Values.slo.fastBurnFactor }} * {{ .Values.slo.errorBudget }})
+          for: 1m
+          labels:
+            severity: page
+            slo: availability
+          annotations:
+            summary: sample-app is burning its error budget fast
+            description: The error ratio over both 1h and 5m is more than 14.4 times what the 99.5% availability SLO allows.
+
+        # Slow burn: spends 5% of a 30-day error budget in 6 hours. Open a ticket.
+        - alert: SampleAppErrorBudgetSlowBurn
+          expr: |
+            sli:http_error_ratio:rate6h > ({{ .Values.slo.slowBurnFactor }} * {{ .Values.slo.errorBudget }})
+            and
+            sli:http_error_ratio:rate30m > ({{ .Values.slo.slowBurnFactor }} * {{ .Values.slo.errorBudget }})
+          for: 5m
+          labels:
+            severity: ticket
+            slo: availability
+          annotations:
+            summary: sample-app is steadily burning its error budget
+            description: The error ratio over both 6h and 30m is more than 6 times what the 99.5% availability SLO allows.
+
+        - alert: SampleAppHighLatencyP95
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="sample-app",path="/api/items"}[5m]))) > {{ .Values.slo.latencyP95Seconds }}
+          for: 2m
+          labels:
+            severity: page
+            slo: latency
+          annotations:
+            summary: sample-app p95 latency is above the SLO
+            description: The p95 latency of /api/items over 5m is above the 500 ms target.
+{{- end }}

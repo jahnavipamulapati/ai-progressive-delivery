@@ -22,3 +22,12 @@ canary:
 metrics:
   enabled: true
   interval: 15s
+
+# Service level objective: 99.5% of /api/items requests succeed, so the error
+# budget is 0.5%. A burn rate of 1 would spend the whole 30-day budget in 30 days.
+slo:
+  enabled: true
+  errorBudget: 0.005
+  fastBurnFactor: 14.4   # spends 2% of the monthly budget in 1 hour
+  slowBurnFactor: 6      # spends 5% of the monthly budget in 6 hours
+  latencyP95Seconds: 0.5
