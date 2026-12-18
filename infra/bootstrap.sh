@@ -43,6 +43,10 @@ kubectl rollout status deployment/argocd-server -n argocd --timeout=300s
 kubectl rollout status deployment/argocd-repo-server -n argocd --timeout=300s
 kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=300s
 
+echo "==> Incident agent (stub until Day 7)"
+kubectl apply -f "$ROOT/infra/incident-agent-stub.yaml"
+kubectl rollout status deployment/incident-agent -n ops --timeout=180s
+
 # Monitoring goes before the app: the app chart contains a ServiceMonitor,
 # which needs the Prometheus Operator CRDs to exist first.
 echo "==> Prometheus, Alertmanager, Grafana (kube-prometheus-stack $KUBE_PROM_STACK_VERSION)"

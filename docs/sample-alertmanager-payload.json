@@ -1,0 +1,41 @@
+{
+  "receiver": "incident-agent",
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "SyntheticTest",
+        "namespace": "sample-app",
+        "severity": "page",
+        "slo": "availability"
+      },
+      "annotations": {
+        "summary": "synthetic test alert, safe to ignore"
+      },
+      "startsAt": "2026-12-18T09:43:02Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "",
+      "fingerprint": "ace1f84a582481fb"
+    }
+  ],
+  "notification_reason": "first notification",
+  "groupLabels": {
+    "alertname": "SyntheticTest",
+    "namespace": "sample-app"
+  },
+  "commonLabels": {
+    "alertname": "SyntheticTest",
+    "namespace": "sample-app",
+    "severity": "page",
+    "slo": "availability"
+  },
+  "commonAnnotations": {
+    "summary": "synthetic test alert, safe to ignore"
+  },
+  "routeLabels": {},
+  "externalURL": "http://monitoring-kube-prometheus-alertmanager.monitoring:9093",
+  "version": "4",
+  "groupKey": "{}/{slo=~\".+\"}:{alertname=\"SyntheticTest\", namespace=\"sample-app\"}",
+  "truncatedAlerts": 0
+}

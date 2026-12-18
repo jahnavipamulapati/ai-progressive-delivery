@@ -1,0 +1,94 @@
+# Stand-in for the AI incident agent (built on Day 7). It only prints the alert
+# payloads it receives. Same Service name and port, so Alertmanager needs no changes.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ops
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: incident-agent-stub
+  namespace: ops
+data:
+  stub.py: |
+    import json
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = self.rfile.read(int(self.headers.get("content-length", 0)))
+            try:
+                print("ALERT_PAYLOAD " + json.dumps(json.loads(body)), flush=True)
+                self.send_response(200)
+            except ValueError:
+                print("BAD_PAYLOAD " + body[:200].decode(errors="replace"), flush=True)
+                self.send_response(400)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def log_message(self, *args):
+            pass
+
+    HTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: incident-agent
+  namespace: ops
+  labels:
+    app: incident-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: incident-agent
+  template:
+    metadata:
+      labels:
+        app: incident-agent
+    spec:
+      containers:
+        - name: stub
+          image: python:3.12-slim
+          command: ["python", "-u", "/app/stub.py"]
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: code
+              mountPath: /app
+      volumes:
+        - name: code
+          configMap:
+            name: incident-agent-stub
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: incident-agent
+  namespace: ops
+spec:
+  selector:
+    app: incident-agent
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

@@ -31,3 +31,29 @@ kubeProxy:
 prometheus-node-exporter:
   hostRootFsMount:
     enabled: false
+
+# Alertmanager: alerts that carry an "slo" label go to the incident agent.
+# Housekeeping alerts (Watchdog, InfoInhibitor) are dropped.
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: "null"
+      group_by: ["alertname", "namespace"]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 4h
+      routes:
+        - receiver: "null"
+          matchers:
+            - alertname =~ "Watchdog|InfoInhibitor"
+        - receiver: incident-agent
+          matchers:
+            - slo =~ ".+"
+    receivers:
+      - name: "null"
+      - name: incident-agent
+        webhook_configs:
+          - url: http://incident-agent.ops.svc:8080/alert
+            send_resolved: true
