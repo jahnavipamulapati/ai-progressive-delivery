@@ -1,0 +1,36 @@
+{{- if .Values.loadgen.enabled }}
+# Steady synthetic traffic through the Service, like real users. The SLO alerts
+# and the canary analysis both need traffic to measure.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Chart.Name }}-loadgen
+  labels:
+    app: {{ .Chart.Name }}-loadgen
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}-loadgen
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}-loadgen
+    spec:
+      containers:
+        - name: loadgen
+          image: {{ .Values.loadgen.image }}
+          command: ["sh", "-c"]
+          args:
+            - |
+              while true; do
+                curl -s -o /dev/null --max-time 5 http://{{ .Chart.Name }}/api/items
+                sleep {{ .Values.loadgen.sleepSeconds }}
+              done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+{{- end }}

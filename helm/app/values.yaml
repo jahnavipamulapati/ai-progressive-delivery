@@ -31,3 +31,10 @@ slo:
   fastBurnFactor: 14.4   # spends 2% of the monthly budget in 1 hour
   slowBurnFactor: 6      # spends 5% of the monthly budget in 6 hours
   latencyP95Seconds: 0.5
+
+# Always-on synthetic traffic (about 4 requests per second) so that the SLO
+# alerts and the canary analysis always have something to measure.
+loadgen:
+  enabled: true
+  image: curlimages/curl:8.22.0
+  sleepSeconds: 0.2
