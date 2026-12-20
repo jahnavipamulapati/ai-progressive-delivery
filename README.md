@@ -10,7 +10,8 @@ and an AI agent that diagnoses incidents and drafts postmortems.
 - [x] Day 3: CI pipeline (lint, tests, Trivy scan, GHCR publish, security gate proven)
 - [x] Day 4: Helm chart, Argo CD GitOps and canary releases (see docs/gitops-canary-release.md)
 - [x] Day 5: Prometheus, Alertmanager, Grafana and Loki, with a dashboard (see docs/observability-findings.md)
-- [ ] Day 6: SLOs, burn-rate alerts and automatic canary rollback
+- [x] Day 6: SLOs, burn-rate alerts, canary analysis with automatic rollback (see docs/canary-auto-rollback-results.md)
+- [ ] Day 7: AI agent, part 1: alert webhook and context collectors
 
 ## Rebuild the platform from scratch
 
