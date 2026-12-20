@@ -6,7 +6,7 @@ image:
   tag: 8ecd7172976a16907110fcde9eee912d76fe32cc
 
 app:
-  version: "1.0.2"
+  version: "1.0.3"
 
 # Fault toggles. These simulate a bad release when changed.
 faults:
