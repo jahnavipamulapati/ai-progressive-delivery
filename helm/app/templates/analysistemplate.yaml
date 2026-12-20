@@ -1,0 +1,37 @@
+{{- if .Values.canary.analysis.enabled }}
+# Health check for a canary release. Argo Rollouts runs these queries against
+# Prometheus during the analysis steps. The release hash label restricts them to
+# the canary pods, so the healthy stable pods cannot hide a bad canary.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: {{ .Chart.Name }}-canary-health
+spec:
+  args:
+    - name: canary-hash
+  metrics:
+    - name: error-ratio
+      initialDelay: {{ .Values.canary.analysis.initialDelay }}
+      interval: {{ .Values.canary.analysis.interval }}
+      count: {{ .Values.canary.analysis.count }}
+      failureLimit: {{ .Values.canary.analysis.failureLimit }}
+      successCondition: result[0] < {{ .Values.canary.analysis.maxErrorRatio }}
+      provider:
+        prometheus:
+          address: {{ .Values.canary.analysis.prometheusAddress }}
+          query: |
+            (sum(rate(http_requests_total{job="sample-app",path="/api/items",status=~"5..",rollouts_pod_template_hash="{{`{{args.canary-hash}}`}}"}[1m])) or vector(0))
+            /
+            sum(rate(http_requests_total{job="sample-app",path="/api/items",rollouts_pod_template_hash="{{`{{args.canary-hash}}`}}"}[1m]))
+    - name: p95-latency
+      initialDelay: {{ .Values.canary.analysis.initialDelay }}
+      interval: {{ .Values.canary.analysis.interval }}
+      count: {{ .Values.canary.analysis.count }}
+      failureLimit: {{ .Values.canary.analysis.failureLimit }}
+      successCondition: result[0] < {{ .Values.slo.latencyP95Seconds }}
+      provider:
+        prometheus:
+          address: {{ .Values.canary.analysis.prometheusAddress }}
+          query: |
+            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="sample-app",path="/api/items",rollouts_pod_template_hash="{{`{{args.canary-hash}}`}}"}[1m])))
+{{- end }}

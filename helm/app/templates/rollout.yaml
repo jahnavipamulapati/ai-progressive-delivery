@@ -14,11 +14,31 @@ spec:
     canary:
       steps:
         - setWeight: 20
+        {{- if .Values.canary.analysis.enabled }}
+        - analysis:
+            templates:
+              - templateName: {{ .Chart.Name }}-canary-health
+            args:
+              - name: canary-hash
+                valueFrom:
+                  podTemplateHashValue: Latest
+        {{- else }}
         - pause:
             duration: {{ .Values.canary.pauseSeconds }}s
+        {{- end }}
         - setWeight: 50
+        {{- if .Values.canary.analysis.enabled }}
+        - analysis:
+            templates:
+              - templateName: {{ .Chart.Name }}-canary-health
+            args:
+              - name: canary-hash
+                valueFrom:
+                  podTemplateHashValue: Latest
+        {{- else }}
         - pause:
             duration: {{ .Values.canary.pauseSeconds }}s
+        {{- end }}
   template:
     metadata:
       labels:

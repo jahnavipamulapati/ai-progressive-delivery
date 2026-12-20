@@ -18,6 +18,16 @@ faults:
 
 canary:
   pauseSeconds: 30
+  # Automatic canary analysis: Prometheus is asked about the canary pods only.
+  # A step passes only if the canary is healthy. Missing data counts as a failure.
+  analysis:
+    enabled: true
+    initialDelay: 45s        # let the canary pods receive traffic and be scraped
+    interval: 15s
+    count: 5                 # measurements per step
+    failureLimit: 1          # abort on the second failed measurement
+    maxErrorRatio: 0.05      # canary error ratio must stay below 5%
+    prometheusAddress: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
 
 metrics:
   enabled: true
