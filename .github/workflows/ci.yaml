@@ -18,16 +18,22 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: app/requirements-dev.txt
+          cache-dependency-path: |
+            app/requirements-dev.txt
+            agent/requirements-dev.txt
 
       - name: Install dependencies
-        run: pip install -r app/requirements-dev.txt ruff
+        run: pip install -r app/requirements-dev.txt -r agent/requirements-dev.txt ruff
 
       - name: Lint
-        run: ruff check app
+        run: ruff check app agent
 
-      - name: Test
+      - name: Test app
         working-directory: app
+        run: pytest -q
+
+      - name: Test agent
+        working-directory: agent
         run: pytest -q
 
   build-scan-publish:
