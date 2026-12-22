@@ -271,3 +271,102 @@ def test_context_collection_failure_does_not_lose_incident(payload, monkeypatch)
     assert incident["context_error"] == "RuntimeError"
     assert "context" not in incident
     assert "diagnosis" not in incident
+
+
+def create_test_diagnosis(monkeypatch, payload):
+    from types import SimpleNamespace
+
+    from incident_agent.models import AlertGroup
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    diagnosis = {
+        "summary": "Synthetic incident",
+        "severity": "low",
+        "likely_cause": "Test condition",
+        "evidence": [],
+        "confidence": 0.8,
+        "recommended_actions": ["Review logs"],
+        "missing_information": [],
+        "requires_human_approval": True,
+    }
+
+    class FakeGemini:
+        def diagnose(self, context):
+            return SimpleNamespace(model_dump=lambda mode: diagnosis)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(main, "GeminiClient", FakeGemini)
+    main.handle_group(AlertGroup.model_validate(payload))
+    return main.RECENT[-1]
+
+
+def test_approved_incident_records_decision(payload, monkeypatch):
+    incident = create_test_diagnosis(monkeypatch, payload)
+
+    response = client.post(
+        f"/incidents/{incident['incident_id']}/decision",
+        json={"decision": "approve", "actor": "test-operator"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["approval_status"] == "approved"
+    assert response.json()["approval_decision"]["actor"] == "test-operator"
+    assert incident["approval_decision"]["decided_at"]
+
+
+def test_rejected_incident_records_decision(payload, monkeypatch):
+    incident = create_test_diagnosis(monkeypatch, payload)
+
+    response = client.post(
+        f"/incidents/{incident['incident_id']}/decision",
+        json={"decision": "reject", "actor": "test-operator"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["approval_status"] == "rejected"
+
+
+def test_duplicate_decision_returns_409(payload, monkeypatch):
+    incident = create_test_diagnosis(monkeypatch, payload)
+    url = f"/incidents/{incident['incident_id']}/decision"
+    decision = {"decision": "approve", "actor": "test-operator"}
+
+    assert client.post(url, json=decision).status_code == 200
+    assert client.post(url, json=decision).status_code == 409
+
+
+def test_unknown_incident_returns_404():
+    response = client.post(
+        "/incidents/nonexistent/decision",
+        json={"decision": "approve", "actor": "test-operator"},
+    )
+    assert response.status_code == 404
+
+
+def test_incident_without_diagnosis_cannot_be_approved(payload, monkeypatch):
+    from incident_agent.models import AlertGroup
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    main.handle_group(AlertGroup.model_validate(payload))
+    incident = main.RECENT[-1]
+
+    assert "approval_status" not in incident
+
+    response = client.post(
+        f"/incidents/{incident['incident_id']}/decision",
+        json={"decision": "approve", "actor": "test-operator"},
+    )
+    assert response.status_code == 409
+
+
+def test_invalid_decision_returns_422(payload, monkeypatch):
+    incident = create_test_diagnosis(monkeypatch, payload)
+
+    response = client.post(
+        f"/incidents/{incident['incident_id']}/decision",
+        json={"decision": "maybe", "actor": "test-operator"},
+    )
+    assert response.status_code == 422

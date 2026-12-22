@@ -4,9 +4,11 @@ import logging
 import os
 from collections import deque
 from datetime import UTC, datetime
+from uuid import uuid4
 
-from fastapi import BackgroundTasks, FastAPI
+from fastapi import BackgroundTasks, FastAPI, HTTPException
 
+from incident_agent.approval import ApprovalDecision, record_decision
 from incident_agent.context import build_context
 from incident_agent.gemini import GeminiClient
 from incident_agent.models import AlertGroup
@@ -33,6 +35,7 @@ def handle_group(group: AlertGroup) -> None:
     )
 
     incident = {
+        "incident_id": str(uuid4()),
         "receivedAt": datetime.now(UTC).isoformat(),
         "status": group.status,
         "firing": firing,
@@ -62,6 +65,7 @@ def handle_group(group: AlertGroup) -> None:
 
                     incident["diagnosis"] = diagnosis.model_dump(mode="json")
                     incident["ai_status"] = "completed"
+                    incident["approval_status"] = "pending"
 
                 except Exception as exc:  # noqa: BLE001 - isolate AI failures
                     # AI failures must never prevent incident evidence from being recorded.
@@ -95,6 +99,33 @@ def receive_alert(group: AlertGroup, background: BackgroundTasks):
     """Accept the alert before performing investigation."""
     background.add_task(handle_group, group)
     return {"accepted": len(group.alerts), "firing": len(group.firing())}
+
+
+@app.post("/incidents/{incident_id}/decision")
+def decide_incident(incident_id: str, request: ApprovalDecision):
+    """Record a simulated human approval or rejection."""
+    incident = next(
+        (
+            item
+            for item in reversed(RECENT)
+            if item["incident_id"] == incident_id
+        ),
+        None,
+    )
+
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incident not found")
+
+    try:
+        decision = record_decision(incident, request)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    return {
+        "incident_id": incident_id,
+        "approval_status": incident["approval_status"],
+        "approval_decision": decision,
+    }
 
 
 @app.get("/incidents")
