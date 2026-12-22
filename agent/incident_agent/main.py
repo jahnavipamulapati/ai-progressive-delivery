@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 from fastapi import BackgroundTasks, FastAPI
 
+from incident_agent.context import build_context
 from incident_agent.models import AlertGroup
 
 logging.basicConfig(
@@ -31,12 +32,17 @@ def handle_group(group: AlertGroup) -> None:
         "alert group received: status=%s firing=%s labels=%s",
         group.status, firing, group.commonLabels,
     )
-    RECENT.append({
+    incident = {
         "receivedAt": datetime.now(UTC).isoformat(),
         "status": group.status,
         "firing": firing,
         "analyzed": bool(firing),
-    })
+    }
+
+    if firing:
+        incident["context"] = build_context(group)
+
+    RECENT.append(incident)
 
 
 @app.get("/health")

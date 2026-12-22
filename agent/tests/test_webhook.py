@@ -18,8 +18,14 @@ def payload():
 
 
 @pytest.fixture(autouse=True)
-def clear_recent():
+def clear_recent(monkeypatch):
     main.RECENT.clear()
+    # Keep webhook tests isolated from external evidence sources.
+    monkeypatch.setattr(
+        main,
+        "build_context",
+        lambda group: {"test_context": True},
+    )
 
 
 def test_health_ok():
@@ -38,6 +44,7 @@ def test_firing_alert_is_recorded_for_analysis(payload):
     assert len(incidents) == 1
     assert incidents[0]["firing"] == ["SyntheticTest"]
     assert incidents[0]["analyzed"] is True
+    assert incidents[0]["context"] == {"test_context": True}
 
 
 def test_resolved_notice_is_recorded_but_not_analyzed(payload):
