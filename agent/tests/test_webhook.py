@@ -70,3 +70,204 @@ def test_garbage_is_rejected():
 def test_missing_alerts_is_rejected(payload):
     del payload["alerts"]
     assert client.post("/alert", json=payload).status_code == 422
+
+
+def test_firing_alert_with_successful_diagnosis(payload, monkeypatch):
+    from types import SimpleNamespace
+
+    from incident_agent.models import AlertGroup
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    diagnosis_data = {
+        "summary": "A test incident",
+        "severity": "low",
+        "likely_cause": "Synthetic test condition",
+        "evidence": [],
+        "confidence": 0.8,
+        "recommended_actions": ["Review the application logs"],
+        "missing_information": [],
+        "requires_human_approval": True,
+    }
+
+    class FakeGemini:
+        closed = False
+
+        def diagnose(self, context):
+            assert context == {"test_context": True}
+            return SimpleNamespace(
+                model_dump=lambda mode: diagnosis_data
+            )
+
+        def close(self):
+            self.closed = True
+
+    fake = FakeGemini()
+    monkeypatch.setattr(main, "GeminiClient", lambda: fake)
+
+    main.handle_group(AlertGroup.model_validate(payload))
+
+    incident = main.RECENT[-1]
+    assert incident["ai_status"] == "completed"
+    assert incident["diagnosis"] == diagnosis_data
+    assert incident["context"] == {"test_context": True}
+    assert fake.closed is True
+
+
+def test_firing_alert_without_api_key_skips_gemini(payload, monkeypatch):
+    from incident_agent.models import AlertGroup
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    def unexpected_client():
+        pytest.fail("Gemini must not be initialized without an API key")
+
+    monkeypatch.setattr(main, "GeminiClient", unexpected_client)
+
+    main.handle_group(AlertGroup.model_validate(payload))
+
+    incident = main.RECENT[-1]
+    assert incident["ai_status"] == "not_configured"
+    assert incident["context"] == {"test_context": True}
+    assert "diagnosis" not in incident
+
+
+def test_gemini_failure_preserves_incident_context(payload, monkeypatch):
+    from incident_agent.gemini import GeminiError
+    from incident_agent.models import AlertGroup
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    class FailingGemini:
+        closed = False
+
+        def diagnose(self, context):
+            raise GeminiError("Simulated API failure")
+
+        def close(self):
+            self.closed = True
+
+    fake = FailingGemini()
+    monkeypatch.setattr(main, "GeminiClient", lambda: fake)
+
+    main.handle_group(AlertGroup.model_validate(payload))
+
+    incident = main.RECENT[-1]
+    assert incident["ai_status"] == "failed"
+    assert incident["ai_error"] == "GeminiError"
+    assert incident["context"] == {"test_context": True}
+    assert "diagnosis" not in incident
+    assert fake.closed is True
+
+
+def test_resolved_alert_does_not_invoke_gemini(payload, monkeypatch):
+    from incident_agent.models import AlertGroup
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    payload["status"] = "resolved"
+
+    for alert in payload["alerts"]:
+        alert["status"] = "resolved"
+
+    def unexpected_client():
+        pytest.fail("Resolved alerts must not invoke Gemini")
+
+    monkeypatch.setattr(main, "GeminiClient", unexpected_client)
+
+    main.handle_group(AlertGroup.model_validate(payload))
+
+    incident = main.RECENT[-1]
+    assert incident["analyzed"] is False
+    assert "ai_status" not in incident
+    assert "context" not in incident
+
+
+def test_unexpected_gemini_error_does_not_lose_incident(payload, monkeypatch):
+    from incident_agent.models import AlertGroup
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    class UnexpectedGemini:
+        closed = False
+
+        def diagnose(self, context):
+            raise RuntimeError("Unexpected internal failure")
+
+        def close(self):
+            self.closed = True
+
+    fake = UnexpectedGemini()
+    monkeypatch.setattr(main, "GeminiClient", lambda: fake)
+
+    main.handle_group(AlertGroup.model_validate(payload))
+
+    incident = main.RECENT[-1]
+    assert incident["ai_status"] == "failed"
+    assert incident["ai_error"] == "RuntimeError"
+    assert incident["context"] == {"test_context": True}
+    assert fake.closed is True
+
+
+def test_gemini_cleanup_failure_does_not_lose_diagnosis(payload, monkeypatch):
+    from types import SimpleNamespace
+
+    from incident_agent.models import AlertGroup
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    diagnosis_data = {
+        "summary": "A test incident",
+        "severity": "low",
+        "likely_cause": "Synthetic test condition",
+        "evidence": [],
+        "confidence": 0.8,
+        "recommended_actions": ["Review application logs"],
+        "missing_information": [],
+        "requires_human_approval": True,
+    }
+
+    class CleanupFailingGemini:
+        def diagnose(self, context):
+            return SimpleNamespace(
+                model_dump=lambda mode: diagnosis_data
+            )
+
+        def close(self):
+            raise RuntimeError("Simulated cleanup failure")
+
+    monkeypatch.setattr(
+        main,
+        "GeminiClient",
+        CleanupFailingGemini,
+    )
+
+    main.handle_group(AlertGroup.model_validate(payload))
+
+    incident = main.RECENT[-1]
+    assert incident["ai_status"] == "completed"
+    assert incident["diagnosis"] == diagnosis_data
+    assert incident["context"] == {"test_context": True}
+
+
+def test_context_collection_failure_does_not_lose_incident(payload, monkeypatch):
+    from incident_agent.models import AlertGroup
+
+    monkeypatch.setattr(
+        main,
+        "build_context",
+        lambda group: (_ for _ in ()).throw(RuntimeError("collector failure")),
+    )
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    def unexpected_gemini_creation():
+        raise AssertionError("Gemini must not run without collected context")
+
+    monkeypatch.setattr(main, "GeminiClient", unexpected_gemini_creation)
+
+    main.handle_group(AlertGroup.model_validate(payload))
+
+    incident = main.RECENT[-1]
+    assert incident["firing"] == ["SyntheticTest"]
+    assert incident["context_status"] == "failed"
+    assert incident["context_error"] == "RuntimeError"
+    assert "context" not in incident
+    assert "diagnosis" not in incident
