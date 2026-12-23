@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from incident_agent.remediation import RemediationRequest
+
 
 class Severity(StrEnum):
     """Incident severity levels."""
@@ -38,5 +40,6 @@ class IncidentDiagnosis(BaseModel):
     evidence: list[EvidenceItem] = Field(max_length=30)
     confidence: float = Field(ge=0.0, le=1.0)
     recommended_actions: list[str] = Field(max_length=10)
+    proposed_remediation: RemediationRequest | None = None
     missing_information: list[str] = Field(max_length=10)
     requires_human_approval: Literal[True] = True

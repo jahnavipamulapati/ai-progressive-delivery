@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "repository": "jahnavipamulapati/ai-progressive-delivery",
+  "target_file": "helm/app/values.yaml",
+  "last_known_good_commit": "38d877ba5101d85a10cf2b52ef23d769a6c6e99d",
+  "values_sha256": "40725a08dd5b67da27e2d605ab1252c901e2f28f8c725b906a01c32162afe2e3",
+  "release": {
+    "namespace": "sample-app",
+    "rollout": "sample-app",
+    "app_version": "1.0.3"
+  },
+  "verification": {
+    "status": "manually_verified",
+    "evidence": "Previously observed healthy Rollout with 5 of 5 replicas ready and Argo CD Synced/Healthy."
+  }
+}

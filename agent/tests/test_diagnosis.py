@@ -115,3 +115,74 @@ def test_evidence_count_is_limited():
 
     with pytest.raises(ValidationError):
         IncidentDiagnosis.model_validate(data)
+
+
+def test_valid_rollback_proposal_is_accepted():
+    data = valid_diagnosis()
+    data["proposed_remediation"] = {
+        "action": "rollback",
+        "namespace": "sample-app",
+        "rollout_name": "sample-app",
+        "requires_human_approval": True,
+    }
+
+    diagnosis = IncidentDiagnosis.model_validate(data)
+
+    assert diagnosis.proposed_remediation is not None
+    assert diagnosis.proposed_remediation.action == "rollback"
+    assert diagnosis.proposed_remediation.namespace == "sample-app"
+
+
+def test_diagnosis_without_remediation_is_accepted():
+    diagnosis = IncidentDiagnosis.model_validate(valid_diagnosis())
+
+    assert diagnosis.proposed_remediation is None
+
+
+def test_null_remediation_is_accepted():
+    data = valid_diagnosis()
+    data["proposed_remediation"] = None
+
+    diagnosis = IncidentDiagnosis.model_validate(data)
+
+    assert diagnosis.proposed_remediation is None
+
+
+@pytest.mark.parametrize(
+    "proposal",
+    [
+        {
+            "action": "restart",
+            "namespace": "sample-app",
+            "rollout_name": "sample-app",
+        },
+        {
+            "action": "rollback",
+            "namespace": "default",
+            "rollout_name": "sample-app",
+        },
+        {
+            "action": "rollback",
+            "namespace": "sample-app",
+            "rollout_name": "another-app",
+        },
+        {
+            "action": "rollback",
+            "namespace": "sample-app",
+            "rollout_name": "sample-app",
+            "command": "kubectl delete pods --all",
+        },
+        {
+            "action": "rollback",
+            "namespace": "sample-app",
+            "rollout_name": "sample-app",
+            "requires_human_approval": False,
+        },
+    ],
+)
+def test_invalid_remediation_proposal_is_rejected(proposal):
+    data = valid_diagnosis()
+    data["proposed_remediation"] = proposal
+
+    with pytest.raises(ValidationError):
+        IncidentDiagnosis.model_validate(data)

@@ -151,6 +151,7 @@ def build_context(
                 else _owned(GitHub())
             ),
             errors,
+            include_release_snapshot=True,
         ),
     }
 

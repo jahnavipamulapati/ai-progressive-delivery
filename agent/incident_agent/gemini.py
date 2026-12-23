@@ -50,6 +50,12 @@ class GeminiClient:
             "uncertainty, and list missing information.\n"
             "Only recommend actions. Never claim to have executed them.\n"
             "Every recommended action must require human review.\n"
+            "You may propose a structured remediation only when the "
+            "evidence supports rollback of the sample-app Rollout. "
+            "Otherwise return proposed_remediation as null. The only "
+            "permitted action is rollback, with namespace sample-app "
+            "and rollout_name sample-app. Never provide commands, "
+            "revision numbers, or alternative targets.\n"
             "For every evidence item, return an exact evidence_ref "
             "from the supplied evidence_catalog and its matching source.\n"
             "Do not write an observation; the application will retrieve "
@@ -106,13 +112,39 @@ class GeminiClient:
                     "type": "ARRAY",
                     "items": {"type": "STRING"},
                 },
+                "proposed_remediation": {
+                    "type": "OBJECT",
+                    "nullable": True,
+                    "properties": {
+                        "action": {
+                            "type": "STRING",
+                            "enum": ["rollback"],
+                        },
+                        "namespace": {
+                            "type": "STRING",
+                            "enum": ["sample-app"],
+                        },
+                        "rollout_name": {
+                            "type": "STRING",
+                            "enum": ["sample-app"],
+                        },
+                        "requires_human_approval": {
+                            "type": "BOOLEAN",
+                        },
+                    },
+                    "required": [
+                        "action",
+                        "namespace",
+                        "rollout_name",
+                        "requires_human_approval",
+                    ],
+                },
                 "missing_information": {
                     "type": "ARRAY",
                     "items": {"type": "STRING"},
                 },
                 "requires_human_approval": {
                     "type": "BOOLEAN",
-                    "enum": [True],
                 },
             },
             "required": [
@@ -122,6 +154,7 @@ class GeminiClient:
                 "evidence",
                 "confidence",
                 "recommended_actions",
+                "proposed_remediation",
                 "missing_information",
                 "requires_human_approval",
             ],
@@ -163,6 +196,12 @@ class GeminiClient:
 
         except GeminiError:
             raise
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            details = exc.response.text[:2000]
+            raise GeminiError(
+                f"Gemini API request failed: HTTP {status}: {details}"
+            ) from exc
         except httpx.HTTPError as exc:
             raise GeminiError(
                 f"Gemini API request failed: {type(exc).__name__}"

@@ -226,3 +226,82 @@ def test_non_target_files_are_ignored():
 
     assert result["commits"] == []
     assert result["errors"] == []
+
+
+
+def test_captures_release_snapshot():
+    import base64
+    import hashlib
+
+    values = b"app:\\n  version: 1.0.3\\n"
+    expected_checksum = hashlib.sha256(values).hexdigest()
+
+    def handler(request):
+        if request.url.path.endswith("/git/ref/heads/main"):
+            return httpx.Response(200, json={
+                "object": {"sha": SHA},
+            })
+        if request.url.path.endswith("/contents/helm/app/values.yaml"):
+            assert request.url.params["ref"] == SHA
+            return httpx.Response(200, json={
+                "encoding": "base64",
+                "content": base64.b64encode(values).decode(),
+            })
+        raise AssertionError(f"Unexpected request: {request.url}")
+
+    result = make_github(handler).capture_release_snapshot()
+
+    assert result["repository"] == "owner/repo"
+    assert result["branch"] == "main"
+    assert result["head_sha"] == SHA
+    assert result["values_file"] == "helm/app/values.yaml"
+    assert result["values_sha256"] == expected_checksum
+    assert result["captured_at"]
+
+
+def test_release_snapshot_failure_is_recorded():
+    def handler(request):
+        return httpx.Response(503)
+
+    github = make_github(handler)
+    assert github.capture_release_snapshot() is None
+    assert any("HTTPStatusError" in error for error in github.errors)
+
+
+def test_release_snapshot_rejects_invalid_file_content():
+    def handler(request):
+        if request.url.path.endswith("/git/ref/heads/main"):
+            return httpx.Response(200, json={"object": {"sha": SHA}})
+        return httpx.Response(200, json={
+            "encoding": "utf-8",
+            "content": "not-base64",
+        })
+
+    github = make_github(handler)
+
+    assert github.capture_release_snapshot() is None
+    assert "release_snapshot: InvalidFileContent" in github.errors
+
+
+def test_collect_can_include_release_snapshot():
+    import base64
+
+    values = b"replicaCount: 5\\n"
+
+    def handler(request):
+        if request.url.path.endswith("/commits"):
+            return httpx.Response(200, json=[])
+        if request.url.path.endswith("/git/ref/heads/main"):
+            return httpx.Response(200, json={"object": {"sha": SHA}})
+        if request.url.path.endswith("/contents/helm/app/values.yaml"):
+            return httpx.Response(200, json={
+                "encoding": "base64",
+                "content": base64.b64encode(values).decode(),
+            })
+        raise AssertionError(f"Unexpected request: {request.url}")
+
+    result = make_github(handler).collect(include_release_snapshot=True)
+
+    assert result["release_snapshot"]["head_sha"] == SHA
+    assert result["release_snapshot"]["values_sha256"]
+    assert result["errors"] == []

@@ -273,7 +273,7 @@ def test_context_collection_failure_does_not_lose_incident(payload, monkeypatch)
     assert "diagnosis" not in incident
 
 
-def create_test_diagnosis(monkeypatch, payload):
+def create_test_diagnosis(monkeypatch, payload, include_remediation=True):
     from types import SimpleNamespace
 
     from incident_agent.models import AlertGroup
@@ -289,6 +289,16 @@ def create_test_diagnosis(monkeypatch, payload):
         "recommended_actions": ["Review logs"],
         "missing_information": [],
         "requires_human_approval": True,
+        "proposed_remediation": (
+            {
+                "action": "rollback",
+                "namespace": "sample-app",
+                "rollout_name": "sample-app",
+                "requires_human_approval": True,
+            }
+            if include_remediation
+            else None
+        ),
     }
 
     class FakeGemini:
@@ -328,6 +338,48 @@ def test_rejected_incident_records_decision(payload, monkeypatch):
     assert response.status_code == 200
     assert response.json()["approval_status"] == "rejected"
 
+
+
+
+
+def test_incident_without_remediation_does_not_require_approval(
+    payload, monkeypatch
+):
+    incident = create_test_diagnosis(
+        monkeypatch, payload, include_remediation=False
+    )
+
+    assert incident["diagnosis"]["proposed_remediation"] is None
+    assert incident["approval_status"] == "not_required"
+
+    response = client.post(
+        f"/incidents/{incident['incident_id']}/decision",
+        json={"decision": "approve", "actor": "test-operator"},
+    )
+
+    assert response.status_code == 409
+
+
+
+def test_approval_cannot_override_stored_remediation(payload, monkeypatch):
+    incident = create_test_diagnosis(monkeypatch, payload)
+    stored_proposal = incident["diagnosis"]["proposed_remediation"].copy()
+
+    response = client.post(
+        f"/incidents/{incident['incident_id']}/decision",
+        json={
+            "decision": "approve",
+            "actor": "test-operator",
+            "action": "delete",
+            "namespace": "default",
+            "rollout_name": "another-app",
+        },
+    )
+
+    assert response.status_code == 422
+    assert incident["approval_status"] == "pending"
+    assert incident["diagnosis"]["proposed_remediation"] == stored_proposal
+    assert "approval_decision" not in incident
 
 def test_duplicate_decision_returns_409(payload, monkeypatch):
     incident = create_test_diagnosis(monkeypatch, payload)

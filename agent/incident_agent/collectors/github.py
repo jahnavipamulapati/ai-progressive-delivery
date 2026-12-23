@@ -3,8 +3,11 @@
 Read-only: this collector only requests commit metadata and file patches.
 A failed API request is recorded instead of stopping the incident report.
 """
+import base64
+import hashlib
 import os
 import re
+from datetime import UTC, datetime
 
 import httpx
 
@@ -156,7 +159,62 @@ class GitHub:
             self.errors.append(f"{name}: {type(exc).__name__}")
             return {}
 
-    def collect(self, limit: int = MAX_COMMITS) -> dict:
+    def capture_release_snapshot(self) -> dict | None:
+        """Capture the current main SHA and Helm values checksum."""
+        ref = self.get(
+            "release_head",
+            f"/repos/{self.repository}/git/ref/heads/main",
+        )
+
+        if not isinstance(ref, dict):
+            return None
+
+        obj = ref.get("object")
+        head_sha = obj.get("sha") if isinstance(obj, dict) else None
+
+        if not isinstance(head_sha, str) or not re.fullmatch(
+            r"[0-9a-f]{40}", head_sha
+        ):
+            self.errors.append("release_snapshot: InvalidHeadSHA")
+            return None
+
+        file_data = self.get(
+            "release_values",
+            f"/repos/{self.repository}/contents/{TARGET_FILE}",
+            ref=head_sha,
+        )
+
+        if not isinstance(file_data, dict):
+            return None
+
+        encoded = file_data.get("content")
+        encoding = file_data.get("encoding")
+
+        if not isinstance(encoded, str) or encoding != "base64":
+            self.errors.append("release_snapshot: InvalidFileContent")
+            return None
+
+        try:
+            content = base64.b64decode(
+                "".join(encoded.split()),
+                validate=True,
+            )
+        except (ValueError, TypeError):
+            self.errors.append("release_snapshot: InvalidBase64")
+            return None
+
+        return {
+            "repository": self.repository,
+            "branch": "main",
+            "head_sha": head_sha,
+            "values_file": TARGET_FILE,
+            "values_sha256": hashlib.sha256(content).hexdigest(),
+            "captured_at": datetime.now(UTC).isoformat(),
+        }
+
+    def collect(
+        self, limit: int = MAX_COMMITS, *, include_release_snapshot: bool = False
+    ) -> dict:
         limit = max(1, min(limit, MAX_COMMITS))
         prefix = f"/repos/{self.repository}/commits"
 
@@ -243,13 +301,18 @@ class GitHub:
                 ),
             })
 
-        return {
+        result = {
             "source": "github",
             "repository": self.repository,
             "file": TARGET_FILE,
             "commits": commits,
             "errors": self.errors,
         }
+
+        if include_release_snapshot:
+            result["release_snapshot"] = self.capture_release_snapshot()
+
+        return result
 
 
 if __name__ == "__main__":

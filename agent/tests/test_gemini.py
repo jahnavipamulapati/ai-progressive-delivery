@@ -185,3 +185,128 @@ def test_invalid_model_output_is_not_accepted():
         client.diagnose({})
 
     client.close()
+
+
+def test_gemini_response_schema_includes_rollback_allowlist():
+    def handler(request):
+        body = json.loads(request.content)
+        schema = body["generationConfig"]["responseSchema"]
+        proposal = schema["properties"]["proposed_remediation"]
+
+        assert proposal["type"] == "OBJECT"
+        assert proposal["nullable"] is True
+        assert proposal["properties"]["action"]["enum"] == ["rollback"]
+        assert proposal["properties"]["namespace"]["enum"] == ["sample-app"]
+        assert proposal["properties"]["rollout_name"]["enum"] == ["sample-app"]
+
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [{"text": json.dumps(valid_response())}]
+                        }
+                    }
+                ]
+            },
+        )
+
+    client = make_client(handler)
+    diagnosis = client.diagnose({"incident": {"status": "firing"}})
+
+    assert diagnosis.proposed_remediation is None
+    client.close()
+
+
+def test_gemini_accepts_valid_rollback_proposal():
+    data = valid_response()
+    data["proposed_remediation"] = {
+        "action": "rollback",
+        "namespace": "sample-app",
+        "rollout_name": "sample-app",
+        "requires_human_approval": True,
+    }
+
+    def handler(request):
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [{"text": json.dumps(data)}]
+                        }
+                    }
+                ]
+            },
+        )
+
+    client = make_client(handler)
+    diagnosis = client.diagnose({"incident": {"status": "firing"}})
+
+    assert diagnosis.proposed_remediation is not None
+    assert diagnosis.proposed_remediation.action == "rollback"
+    client.close()
+
+
+@pytest.mark.parametrize(
+    "proposal",
+    [
+        {
+            "action": "restart",
+            "namespace": "sample-app",
+            "rollout_name": "sample-app",
+            "requires_human_approval": True,
+        },
+        {
+            "action": "rollback",
+            "namespace": "default",
+            "rollout_name": "sample-app",
+            "requires_human_approval": True,
+        },
+        {
+            "action": "rollback",
+            "namespace": "sample-app",
+            "rollout_name": "another-app",
+            "requires_human_approval": True,
+        },
+        {
+            "action": "rollback",
+            "namespace": "sample-app",
+            "rollout_name": "sample-app",
+            "requires_human_approval": False,
+        },
+        {
+            "action": "rollback",
+            "namespace": "sample-app",
+            "rollout_name": "sample-app",
+            "requires_human_approval": True,
+            "command": "kubectl delete pods --all",
+        },
+    ],
+)
+def test_gemini_rejects_unallowlisted_remediation(proposal):
+    data = valid_response()
+    data["proposed_remediation"] = proposal
+
+    def handler(request):
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [{"text": json.dumps(data)}]
+                        }
+                    }
+                ]
+            },
+        )
+
+    client = make_client(handler)
+
+    with pytest.raises(GeminiError, match="invalid or unexpected"):
+        client.diagnose({"incident": {"status": "firing"}})
+
+    client.close()
