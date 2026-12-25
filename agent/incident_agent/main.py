@@ -4,18 +4,21 @@ import json
 import logging
 import os
 from collections import deque
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
+from fastapi.responses import PlainTextResponse
 
 from incident_agent.approval import ApprovalDecision, record_decision
 from incident_agent.context import build_context
 from incident_agent.gemini import GeminiClient
 from incident_agent.github_pr import GitHubPR, GitHubPRError
 from incident_agent.models import AlertGroup
+from incident_agent.postmortem import build_postmortem, render_markdown
 from incident_agent.remediation import (
     CHECKSUM_PATTERN,
     REPOSITORY,
@@ -24,6 +27,7 @@ from incident_agent.remediation import (
     RollbackNotAllowed,
     plan_rollback,
 )
+from incident_agent.store import IncidentStore
 
 logging.basicConfig(
     level=logging.INFO,
@@ -31,9 +35,27 @@ logging.basicConfig(
 )
 log = logging.getLogger("incident-agent")
 
-app = FastAPI(title="incident-agent")
-
+STORE = IncidentStore.from_env()
 RECENT: deque = deque(maxlen=50)
+
+
+def restore_incidents() -> None:
+    """Reload saved incidents, so a restart does not lose them."""
+    if RECENT:
+        return
+    for saved in STORE.load_all(RECENT.maxlen):
+        RECENT.append(saved)
+    if STORE.enabled:
+        log.info("restored %d saved incident(s)", len(RECENT))
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    restore_incidents()
+    yield
+
+
+app = FastAPI(title="incident-agent", lifespan=lifespan)
 REMEDIATION_LOCK = Lock()
 LKG_PATH = (
     Path(__file__).resolve().parents[2]
@@ -59,15 +81,18 @@ def handle_group(group: AlertGroup) -> None:
         "firing": firing,
         "analyzed": bool(firing),
     }
+    STORE.audit("alert_received", incident["incident_id"], group_status=group.status, firing=",".join(firing))
 
     if firing:
         try:
             context = build_context(group)
             incident["context"] = context
             incident["context_status"] = "completed"
+            STORE.audit("context_completed", incident["incident_id"])
         except Exception as exc:  # noqa: BLE001 - isolate collector failures
             incident["context_status"] = "failed"
             incident["context_error"] = type(exc).__name__
+            STORE.audit("context_failed", incident["incident_id"], error=type(exc).__name__)
             log.warning(
                 "Incident context collection failed: %s",
                 type(exc).__name__,
@@ -84,6 +109,13 @@ def handle_group(group: AlertGroup) -> None:
                     diagnosis_data = diagnosis.model_dump(mode="json")
                     incident["diagnosis"] = diagnosis_data
                     incident["ai_status"] = "completed"
+                    STORE.audit(
+                        "diagnosis_completed",
+                        incident["incident_id"],
+                        severity=diagnosis_data.get("severity"),
+                        confidence=diagnosis_data.get("confidence"),
+                        proposed_action=(diagnosis_data.get("proposed_remediation") or {}).get("action"),
+                    )
 
                     if diagnosis_data.get("proposed_remediation") is not None:
                         incident["approval_status"] = "pending"
@@ -97,6 +129,7 @@ def handle_group(group: AlertGroup) -> None:
                     status_code = getattr(exc, "status_code", None)
                     if status_code is not None:
                         incident["ai_http_status"] = status_code
+                    STORE.audit("diagnosis_failed", incident["incident_id"], error=type(exc).__name__, http_status=status_code)
                     log.warning(
                         "AI diagnosis failed: %s (HTTP status: %s)",
                         type(exc).__name__,
@@ -114,6 +147,32 @@ def handle_group(group: AlertGroup) -> None:
                             )
 
     RECENT.append(incident)
+    STORE.save(incident)
+
+
+def find_incident(incident_id: str) -> dict | None:
+    return next((item for item in reversed(RECENT) if item["incident_id"] == incident_id), None)
+
+
+def summarise(incident: dict) -> dict:
+    """A light view for lists: no evidence, no full diagnosis."""
+    diagnosis = incident.get("diagnosis") or {}
+    return {
+        "incident_id": incident.get("incident_id"),
+        "receivedAt": incident.get("receivedAt"),
+        "status": incident.get("status"),
+        "firing": incident.get("firing"),
+        "analyzed": incident.get("analyzed"),
+        "context_status": incident.get("context_status"),
+        "ai_status": incident.get("ai_status"),
+        "ai_http_status": incident.get("ai_http_status"),
+        "severity": diagnosis.get("severity"),
+        "confidence": diagnosis.get("confidence"),
+        "summary": (diagnosis.get("summary") or "")[:300] or None,
+        "proposed_action": (diagnosis.get("proposed_remediation") or {}).get("action"),
+        "approval_status": incident.get("approval_status"),
+        "remediation_status": incident.get("remediation_status"),
+    }
 
 
 @app.get("/health")
@@ -146,7 +205,17 @@ def decide_incident(incident_id: str, request: ApprovalDecision):
     try:
         decision = record_decision(incident, request)
     except ValueError as exc:
+        STORE.audit("approval_refused", incident_id, attempted=request.decision, actor=request.actor, reason=str(exc))
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    STORE.save(incident)
+    STORE.audit(
+        "approval_decision",
+        incident_id,
+        decision=decision.get("decision") if isinstance(decision, dict) else request.decision,
+        actor=request.actor,
+        approval_status=incident["approval_status"],
+    )
 
     return {
         "incident_id": incident_id,
@@ -158,6 +227,36 @@ def decide_incident(incident_id: str, request: ApprovalDecision):
 @app.get("/incidents")
 def incidents():
     return list(RECENT)
+
+
+@app.get("/incidents/summary")
+def incident_summaries():
+    """Newest first, without evidence: what a dashboard list needs."""
+    return [summarise(item) for item in reversed(RECENT)]
+
+
+@app.get("/incidents/{incident_id}")
+def incident_detail(incident_id: str):
+    incident = find_incident(incident_id)
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    return incident
+
+
+@app.get("/incidents/{incident_id}/postmortem")
+def incident_postmortem(incident_id: str, format: str = Query("json", pattern="^(json|markdown)$")):
+    incident = find_incident(incident_id)
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    postmortem = build_postmortem(incident)
+    if format == "markdown":
+        return PlainTextResponse(render_markdown(postmortem), media_type="text/markdown")
+    return postmortem
+
+
+@app.get("/audit")
+def audit_log(limit: int = Query(100, ge=1, le=1000)):
+    return STORE.read_audit(limit)
 
 
 @app.post("/incidents/{incident_id}/rollback-pr")
@@ -172,16 +271,20 @@ def create_rollback_pr(incident_id: str):
 
     with REMEDIATION_LOCK:
         if incident.get("approval_status") != "approved":
+            STORE.audit("rollback_pr_refused", incident_id, reason="not approved")
             raise HTTPException(
                 status_code=409,
                 detail="Incident must be approved before rollback preparation",
             )
         if incident.get("remediation_status") is not None:
+            STORE.audit("rollback_pr_refused", incident_id, reason="attempt already exists")
             raise HTTPException(
                 status_code=409,
                 detail="A rollback preparation attempt already exists",
             )
         incident["remediation_status"] = "preparing"
+        STORE.save(incident)
+        STORE.audit("rollback_pr_started", incident_id)
 
     github = None
     try:
@@ -270,6 +373,8 @@ def create_rollback_pr(incident_id: str):
             detail="Unexpected rollback preparation failure",
         ) from exc
     finally:
+        STORE.save(incident)
+        STORE.audit("rollback_pr_finished", incident_id, remediation_status=incident.get("remediation_status"))
         if github is not None:
             try:
                 github.close()
