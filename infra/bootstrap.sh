@@ -43,7 +43,7 @@ kubectl rollout status deployment/argocd-server -n argocd --timeout=300s
 kubectl rollout status deployment/argocd-repo-server -n argocd --timeout=300s
 kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=300s
 
-echo "==> Incident agent (stub until Day 7)"
+echo "==> Incident agent placeholder (replaced by the real agent below)"
 kubectl apply -f "$ROOT/infra/incident-agent-stub.yaml"
 kubectl rollout status deployment/incident-agent -n ops --timeout=180s
 
@@ -71,6 +71,16 @@ echo "==> App (GitOps)"
 kubectl apply -f "$ROOT/gitops/app.yaml"
 kubectl wait --for=jsonpath='{.status.sync.status}'=Synced application/sample-app -n argocd --timeout=300s
 kubectl wait --for=jsonpath='{.status.health.status}'=Healthy application/sample-app -n argocd --timeout=300s
+
+echo "==> Incident agent (real, read-only RBAC)"
+kubectl apply -f "$ROOT/infra/incident-agent-rbac.yaml"
+if kubectl get secret incident-agent-secrets -n ops >/dev/null 2>&1; then
+  kubectl apply -f "$ROOT/infra/incident-agent.yaml"
+  kubectl rollout status deployment/incident-agent -n ops --timeout=180s
+else
+  echo "WARNING: secret incident-agent-secrets is missing, so the placeholder stays."
+  echo "         Run: bash scripts/create-agent-secret.sh   then: kubectl apply -f infra/incident-agent.yaml"
+fi
 
 echo "==> Done."
 echo "Grafana:  kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80   (then open http://localhost:3000)"

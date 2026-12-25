@@ -1,0 +1,75 @@
+# The real incident agent. Replaces the stub; same Deployment and Service names,
+# so Alertmanager keeps sending to http://incident-agent.ops.svc:8080/alert
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: incident-agent
+  namespace: ops
+  labels:
+    app: incident-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: incident-agent
+  template:
+    metadata:
+      labels:
+        app: incident-agent
+    spec:
+      serviceAccountName: incident-agent
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: ghcr.io/jahnavipamulapati/incident-agent:9e4751e91a6ca1457ce98ea48a7fa7fce8f1028d
+          ports:
+            - containerPort: 8080
+          env:
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: incident-agent-secrets
+                  key: GEMINI_API_KEY
+            - name: GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: incident-agent-secrets
+                  key: GITHUB_TOKEN
+                  optional: true
+            - name: GITHUB_PR_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: incident-agent-secrets
+                  key: GITHUB_PR_TOKEN
+                  optional: true
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8080}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: incident-agent
+  namespace: ops
+spec:
+  selector:
+    app: incident-agent
+  ports:
+    - port: 8080
+      targetPort: 8080
