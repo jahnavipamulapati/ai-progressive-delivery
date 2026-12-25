@@ -94,9 +94,13 @@ def handle_group(group: AlertGroup) -> None:
                     # AI failures must never prevent incident evidence from being recorded.
                     incident["ai_status"] = "failed"
                     incident["ai_error"] = type(exc).__name__
+                    status_code = getattr(exc, "status_code", None)
+                    if status_code is not None:
+                        incident["ai_http_status"] = status_code
                     log.warning(
-                        "AI diagnosis failed: %s",
+                        "AI diagnosis failed: %s (HTTP status: %s)",
                         type(exc).__name__,
+                        status_code,
                     )
 
                 finally:

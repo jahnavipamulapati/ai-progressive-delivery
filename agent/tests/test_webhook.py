@@ -157,6 +157,29 @@ def test_gemini_failure_preserves_incident_context(payload, monkeypatch):
     assert incident["context"] == {"test_context": True}
     assert "diagnosis" not in incident
     assert fake.closed is True
+    assert "ai_http_status" not in incident  # no HTTP status was involved
+
+
+def test_gemini_http_status_is_recorded_on_the_incident(payload, monkeypatch):
+    from incident_agent.gemini import GeminiError
+    from incident_agent.models import AlertGroup
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    class OverloadedGemini:
+        def diagnose(self, context):
+            raise GeminiError("overloaded", status_code=503)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(main, "GeminiClient", lambda: OverloadedGemini())
+
+    main.handle_group(AlertGroup.model_validate(payload))
+
+    incident = main.RECENT[-1]
+    assert incident["ai_status"] == "failed"
+    assert incident["ai_http_status"] == 503
 
 
 def test_resolved_alert_does_not_invoke_gemini(payload, monkeypatch):

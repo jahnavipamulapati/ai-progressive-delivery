@@ -28,10 +28,15 @@ def valid_response() -> dict:
     }
 
 
-def make_client(handler, api_key="test-key"):
+def make_client(handler, api_key="test-key", retry_delays=(), sleeps=None):
     transport = httpx.MockTransport(handler)
     http = httpx.Client(transport=transport)
-    return GeminiClient(api_key=api_key, client=http)
+    return GeminiClient(
+        api_key=api_key,
+        client=http,
+        retry_delays=retry_delays,
+        sleep=(sleeps.append if sleeps is not None else (lambda _: None)),
+    )
 
 
 def test_successful_diagnosis_is_validated():
@@ -309,4 +314,77 @@ def test_gemini_rejects_unallowlisted_remediation(proposal):
     with pytest.raises(GeminiError, match="invalid or unexpected"):
         client.diagnose({"incident": {"status": "firing"}})
 
+    client.close()
+
+
+def ok_reply():
+    return httpx.Response(
+        200,
+        json={"candidates": [{"content": {"parts": [{"text": json.dumps(valid_response())}]}}]},
+    )
+
+
+def test_a_temporary_503_is_retried_and_then_succeeds():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(503, text="overloaded") if len(calls) < 3 else ok_reply()
+
+    sleeps = []
+    client = make_client(handler, retry_delays=(2.0, 6.0), sleeps=sleeps)
+    diagnosis = client.diagnose({"incident": {"status": "firing"}})
+
+    assert diagnosis.severity == "high"
+    assert len(calls) == 3
+    assert sleeps == [2.0, 6.0]
+    client.close()
+
+
+def test_retries_stop_after_the_last_delay_and_report_the_status():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(503, text="overloaded")
+
+    client = make_client(handler, retry_delays=(1.0, 1.0))
+    with pytest.raises(GeminiError) as caught:
+        client.diagnose({})
+
+    assert len(calls) == 3  # first try plus two retries
+    assert caught.value.status_code == 503
+    client.close()
+
+
+def test_a_client_error_is_not_retried():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(400, text="bad request")
+
+    sleeps = []
+    client = make_client(handler, retry_delays=(2.0, 6.0), sleeps=sleeps)
+    with pytest.raises(GeminiError) as caught:
+        client.diagnose({})
+
+    assert len(calls) == 1
+    assert sleeps == []
+    assert caught.value.status_code == 400
+    client.close()
+
+
+def test_a_timeout_is_retried():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) == 1:
+            raise httpx.ReadTimeout("too slow", request=request)
+        return ok_reply()
+
+    client = make_client(handler, retry_delays=(1.0,))
+    assert client.diagnose({"incident": {"status": "firing"}}).severity == "high"
+    assert len(calls) == 2
     client.close()
