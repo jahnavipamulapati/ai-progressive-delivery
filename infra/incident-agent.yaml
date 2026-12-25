@@ -39,7 +39,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: agent
-          image: ghcr.io/jahnavipamulapati/incident-agent:124780d5ec774951e8c5673f31c0066118e0e8ef
+          image: ghcr.io/jahnavipamulapati/incident-agent:f30807bdb8442f1ec0b97c2985764ba3e68af090
           ports:
             - containerPort: 8080
           env:
