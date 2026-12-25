@@ -67,6 +67,9 @@ kubectl create configmap grafana-dashboard-app-overview -n monitoring \
   --from-file=app-overview.json="$ROOT/observability/dashboards/app-overview.json" \
   --dry-run=client -o yaml | kubectl label --local -f - grafana_dashboard=1 -o yaml | kubectl apply -f -
 
+echo "==> Scrape the Argo Rollouts controller"
+kubectl apply -f "$ROOT/observability/argo-rollouts-servicemonitor.yaml"
+
 echo "==> App (GitOps)"
 kubectl apply -f "$ROOT/gitops/app.yaml"
 kubectl wait --for=jsonpath='{.status.sync.status}'=Synced application/sample-app -n argocd --timeout=300s

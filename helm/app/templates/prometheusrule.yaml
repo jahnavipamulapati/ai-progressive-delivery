@@ -70,4 +70,20 @@ spec:
           annotations:
             summary: sample-app p95 latency is above the SLO
             description: The p95 latency of /api/items over 5m is above the 500 ms target.
+
+    # Argo Rollouts aborts a bad canary on its own, often before any burn-rate
+    # alert can fire. This alert makes the abort itself visible, and it is what
+    # wakes the incident agent for a failed release.
+    - name: sample-app-release
+      rules:
+        - alert: SampleAppCanaryAborted
+          expr: |
+            max(rollout_phase{exported_namespace="sample-app",name="sample-app",phase=~"Abort|Error|Timeout"}) == 1
+          for: 30s
+          labels:
+            severity: page
+            slo: release
+          annotations:
+            summary: the sample-app rollout was aborted or failed
+            description: Argo Rollouts reports the sample-app rollout in phase Abort, Error or Timeout. The canary did not pass its analysis, or the rollout could not progress.
 {{- end }}

@@ -83,3 +83,36 @@ tests:
       exp_annotations:
         summary: sample-app p95 latency is above the SLO
         description: The p95 latency of /api/items over 5m is above the 500 ms target.
+- name: 'canary aborted: alert fires 30 s after the rollout phase turns to Abort'
+  interval: 15s
+  input_series:
+  - series: rollout_phase{exported_namespace="sample-app",name="sample-app",phase="Completed"}
+    values: 1x20 0x40
+  - series: rollout_phase{exported_namespace="sample-app",name="sample-app",phase="Abort"}
+    values: 0x20 1x40
+  alert_rule_test:
+  - eval_time: 270s
+    alertname: SampleAppCanaryAborted
+    exp_alerts: []
+  - eval_time: 420s
+    alertname: SampleAppCanaryAborted
+    exp_alerts:
+    - exp_labels:
+        severity: page
+        slo: release
+      exp_annotations:
+        summary: the sample-app rollout was aborted or failed
+        description: Argo Rollouts reports the sample-app rollout in phase Abort, Error
+          or Timeout. The canary did not pass its analysis, or the rollout could not
+          progress.
+- name: 'healthy rollout: the canary alert stays silent'
+  interval: 15s
+  input_series:
+  - series: rollout_phase{exported_namespace="sample-app",name="sample-app",phase="Completed"}
+    values: 1x60
+  - series: rollout_phase{exported_namespace="sample-app",name="sample-app",phase="Abort"}
+    values: 0x60
+  alert_rule_test:
+  - eval_time: 800s
+    alertname: SampleAppCanaryAborted
+    exp_alerts: []
