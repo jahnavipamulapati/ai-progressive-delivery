@@ -1,7 +1,10 @@
+import ssl
+
 import httpx
 from kubernetes import client as k8s_client
 from kubernetes import config as k8s_config
 
+from incident_agent import kube as kube_module
 from incident_agent.kube import connect
 
 
@@ -51,3 +54,27 @@ def test_a_rotated_token_is_picked_up_on_the_next_request(monkeypatch):
     monkeypatch.setattr(k8s_config, "load_incluster_config", lambda: k8s_client.Configuration.set_default(cfg))
     http, base = connect()
     assert sent_headers(http, base)["Authorization"] == "Bearer second-token"
+
+
+def test_the_real_in_cluster_loader_produces_an_authorization_header(monkeypatch, tmp_path):
+    """Uses the library's own loader, not a hand-built configuration, so a change in
+    where it stores the token cannot silently turn requests into anonymous ones."""
+    (tmp_path / "token").write_text("real-pod-token")
+    (tmp_path / "ca.crt").write_text("placeholder")
+    monkeypatch.setenv("KUBERNETES_SERVICE_HOST", "10.96.0.1")
+    monkeypatch.setenv("KUBERNETES_SERVICE_PORT", "443")
+
+    def load_incluster():
+        cfg = k8s_client.Configuration()
+        k8s_config.incluster_config.InClusterConfigLoader(
+            str(tmp_path / "token"), str(tmp_path / "ca.crt")
+        ).load_and_set(cfg)
+        k8s_client.Configuration.set_default(cfg)
+
+    monkeypatch.setattr(k8s_config, "load_incluster_config", load_incluster)
+    monkeypatch.setattr(k8s_config, "load_kube_config", lambda: (_ for _ in ()).throw(AssertionError))
+    # the CA file here is a placeholder, so skip reading it; only the token matters
+    plain_context = ssl.create_default_context()
+    monkeypatch.setattr(kube_module.ssl, "create_default_context", lambda cafile=None: plain_context)
+    http, base = connect()
+    assert sent_headers(http, base)["Authorization"].lower() == "bearer real-pod-token"

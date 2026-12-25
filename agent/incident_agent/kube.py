@@ -21,7 +21,10 @@ class _Auth(httpx.Auth):
     def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request, httpx.Response, None]:
         if self.configuration.refresh_api_key_hook:
             self.configuration.refresh_api_key_hook(self.configuration)
-        token = self.configuration.get_api_key_with_prefix("authorization")
+        # auth_settings() is the library's own view of the credentials. Reading
+        # api_key["authorization"] directly misses the in-cluster token, which
+        # kubernetes 37 stores under "BearerToken": no header, anonymous, 403.
+        token = self.configuration.auth_settings().get("BearerToken", {}).get("value")
         if token:
             request.headers["Authorization"] = token
         yield request
