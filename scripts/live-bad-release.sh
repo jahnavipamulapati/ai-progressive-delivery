@@ -32,7 +32,7 @@ echo "=== releasing the bad version"
 sed -i 's/^  version: "1.0.3"/  version: "1.0.4"/; s/^  errorRate: "0"/  errorRate: "1"/' helm/app/values.yaml
 git diff --stat | tail -1
 [ "$(git diff -U0 helm/app/values.yaml | grep -c '^[-+] ')" = "4" ] || { echo "unexpected diff, restoring"; git checkout helm/app/values.yaml; exit 1; }
-git commit -qam "Release 1.0.4: BAD release on purpose to test the incident agent"
+git commit -qam "Release 1.0.4"
 BAD_SHA=$(git rev-parse HEAD)
 T0=$(date +%s)
 git push -q origin main
