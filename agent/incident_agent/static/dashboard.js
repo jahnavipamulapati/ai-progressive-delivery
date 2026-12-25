@@ -75,14 +75,14 @@ function renderList(items) {
   clear(box);
   if (!items.length) { box.appendChild(h("p", { class: "muted" }, "No incidents yet.")); return; }
   for (const item of items) {
-    const name = (item.firing || []).join(", ") || "incident";
+    const name = (item.firing || []).join(", ") || (item.status === "resolved" ? "resolved notice" : "incident");
     box.appendChild(h("button", {
       type: "button",
       class: `row${item.incident_id === selected ? " sel" : ""}`,
       onclick: () => select(item.incident_id),
     },
       h("div", { class: "t" }, h("span", {}, name), severityPill(item.severity)),
-      h("div", { class: "m" }, h("span", {}, when(item.receivedAt)), approvalPill(item.approval_status)),
+      h("div", { class: "m" }, h("span", {}, item.resolvedAt ? `${when(item.receivedAt)} · resolved` : when(item.receivedAt)), approvalPill(item.approval_status)),
     ));
   }
 }
@@ -228,8 +228,8 @@ async function renderDetail(id) {
     clear(box);
     const diagnosis = inc.diagnosis || {};
     box.appendChild(h("div", { class: "head" },
-      h("div", {}, h("div", { class: "title" }, (inc.firing || []).join(", ") || "incident"), h("div", { class: "muted mono" }, `${inc.incident_id}  ·  received ${when(inc.receivedAt)}`)),
-      h("div", {}, severityPill(diagnosis.severity), " ", h("span", { class: "pill" }, inc.status || ""))));
+      h("div", {}, h("div", { class: "title" }, (inc.firing || []).join(", ") || (inc.status === "resolved" ? "resolved notice" : "incident")), h("div", { class: "muted mono" }, `${inc.incident_id}  ·  received ${when(inc.receivedAt)}${inc.resolvedAt ? `  ·  resolved ${when(inc.resolvedAt)}` : ""}`)),
+      h("div", {}, severityPill(diagnosis.severity), " ", h("span", { class: inc.status === "resolved" ? "pill ok" : "pill" }, inc.status || ""))));
     renderVerified(pm).forEach((n) => box.appendChild(n));
     renderAI(pm, inc).forEach((n) => box.appendChild(n));
     box.appendChild(renderApproval(inc));
@@ -241,7 +241,7 @@ async function renderDetail(id) {
 }
 
 function signature(items) {
-  return JSON.stringify(items.map((i) => [i.incident_id, i.approval_status, i.ai_status, i.severity, i.remediation_status]));
+  return JSON.stringify(items.map((i) => [i.incident_id, i.status, i.approval_status, i.ai_status, i.severity, i.remediation_status]));
 }
 
 async function refreshAll(forceDetail) {

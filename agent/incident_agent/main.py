@@ -64,9 +64,39 @@ LKG_PATH = (
 )
 
 
+def find_open_incident(group: AlertGroup) -> dict | None:
+    """The newest still-firing incident that a resolved notice belongs to.
+
+    Alertmanager sends the same group key in the firing and the resolved
+    notification. Older records fall back to matching on alert names.
+    """
+    names = {a.name for a in group.alerts}
+    for item in reversed(RECENT):
+        if item.get("status") != "firing":
+            continue
+        if group.groupKey and item.get("group_key") == group.groupKey:
+            return item
+        if not item.get("group_key") and names and names == set(item.get("firing") or []):
+            return item
+    return None
+
+
+def mark_resolved(incident: dict, group: AlertGroup) -> None:
+    incident["status"] = "resolved"
+    incident["resolvedAt"] = datetime.now(UTC).isoformat()
+    STORE.save(incident)
+    STORE.audit("alert_resolved", incident["incident_id"], alerts=",".join(sorted({a.name for a in group.alerts})))
+
+
 def handle_group(group: AlertGroup) -> None:
     """Collect evidence and diagnose firing alerts."""
     firing = [a.name for a in group.firing()]
+    if not firing and group.status == "resolved":
+        open_incident = find_open_incident(group)
+        if open_incident is not None:
+            log.info("alert group resolved: incident=%s", open_incident["incident_id"])
+            mark_resolved(open_incident, group)
+            return
     log.info(
         "alert group received: status=%s firing=%s labels=%s",
         group.status,
@@ -78,6 +108,7 @@ def handle_group(group: AlertGroup) -> None:
         "incident_id": str(uuid4()),
         "receivedAt": datetime.now(UTC).isoformat(),
         "status": group.status,
+        "group_key": group.groupKey,
         "firing": firing,
         "analyzed": bool(firing),
     }
@@ -160,6 +191,7 @@ def summarise(incident: dict) -> dict:
     return {
         "incident_id": incident.get("incident_id"),
         "receivedAt": incident.get("receivedAt"),
+        "resolvedAt": incident.get("resolvedAt"),
         "status": incident.get("status"),
         "firing": incident.get("firing"),
         "analyzed": incident.get("analyzed"),

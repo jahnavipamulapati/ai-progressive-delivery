@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from incident_agent import main
+from incident_agent.models import AlertGroup
 from incident_agent.store import IncidentStore
 
 HERE = Path(__file__).parent
@@ -34,8 +35,6 @@ def pending_incident() -> dict:
 
 
 def test_a_handled_alert_is_saved_and_audited(stored):
-    from incident_agent.models import AlertGroup
-
     main.handle_group(AlertGroup.model_validate(json.loads(SAMPLE.read_text())))
     saved = stored.load_all()
     assert len(saved) == 1 and saved[0]["incident_id"] == main.RECENT[-1]["incident_id"]
@@ -105,3 +104,45 @@ def test_the_audit_endpoint_returns_the_tail(client, stored):
         stored.audit("event", str(n))
     assert [e["incident_id"] for e in client.get("/audit", params={"limit": 2}).json()] == ["3", "4"]
     assert client.get("/audit", params={"limit": 0}).status_code == 422
+
+
+def alert_payload(status: str) -> AlertGroup:
+    data = json.loads(SAMPLE.read_text())
+    data["status"] = status
+    for alert in data["alerts"]:
+        alert["status"] = status
+    return AlertGroup.model_validate(data)
+
+
+def test_a_resolved_notice_marks_the_firing_incident_resolved(stored):
+    main.handle_group(alert_payload("firing"))
+    assert len(main.RECENT) == 1 and main.RECENT[-1]["status"] == "firing"
+    main.handle_group(alert_payload("resolved"))
+    assert len(main.RECENT) == 1
+    incident = main.RECENT[-1]
+    assert incident["status"] == "resolved" and incident["resolvedAt"]
+    assert stored.load_all()[0]["status"] == "resolved"
+    assert [e["event"] for e in stored.read_audit()][-1] == "alert_resolved"
+    assert main.summarise(incident)["resolvedAt"] == incident["resolvedAt"]
+
+
+def test_a_resolved_notice_with_no_open_incident_is_still_recorded(stored):
+    main.handle_group(alert_payload("resolved"))
+    assert len(main.RECENT) == 1
+    assert main.RECENT[-1]["status"] == "resolved" and not main.RECENT[-1].get("resolvedAt")
+
+
+def test_an_older_record_without_a_group_key_is_matched_by_alert_name(stored):
+    main.handle_group(alert_payload("firing"))
+    main.RECENT[-1].pop("group_key")
+    main.handle_group(alert_payload("resolved"))
+    assert len(main.RECENT) == 1 and main.RECENT[-1]["status"] == "resolved"
+
+
+def test_a_resolved_notice_for_a_different_alert_leaves_the_incident_open(stored):
+    main.handle_group(alert_payload("firing"))
+    other = alert_payload("resolved")
+    other.groupKey = "something-else"
+    other.alerts[0].labels["alertname"] = "SomethingElse"
+    main.handle_group(other)
+    assert main.RECENT[0]["status"] == "firing" and len(main.RECENT) == 2
