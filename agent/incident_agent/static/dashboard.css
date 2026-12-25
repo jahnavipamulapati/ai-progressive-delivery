@@ -1,0 +1,52 @@
+:root{--bg:#0e1115;--panel:#14171c;--panel2:#1a1f26;--line:#2a2f38;--text:#e6e8eb;--muted:#9aa1ac;--accent:#7aa7ff;--red:#f7c1c1;--redbg:#4a1b1b;--amber:#fac775;--amberbg:#412402;--green:#c0dd97;--greenbg:#173404;--blue:#b5d4f4;--bluebg:#042c53}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h2{font-size:13px;font-weight:500;text-transform:none;margin:0 0 10px;color:var(--text)}
+h3{font-size:13px;font-weight:500;margin:18px 0 8px;color:var(--muted)}
+.muted{color:var(--muted);font-size:12px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.brand{font-weight:500;font-size:15px}.brand .sub{color:var(--muted);font-weight:400;font-size:12px;margin-left:8px}
+.top-right{display:flex;align-items:center;gap:10px}
+.layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;padding:14px 18px 0}
+@media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.audit-panel{margin:14px 18px 24px}
+.list{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
+.row{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel2);cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
+.row:hover{border-color:#4a505a}.row.sel{border-color:var(--accent)}
+.row .t{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+.row .m{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-top:2px}
+.pill{display:inline-block;padding:1px 9px;border-radius:8px;font-size:12px;background:var(--panel2);border:1px solid var(--line)}
+.sev-high,.pill.bad{background:var(--redbg);color:var(--red);border-color:transparent}
+.sev-medium,.pill.warn{background:var(--amberbg);color:var(--amber);border-color:transparent}
+.sev-low,.pill.ok{background:var(--greenbg);color:var(--green);border-color:transparent}
+.pill.info{background:var(--bluebg);color:var(--blue);border-color:transparent}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.head .title{font-size:17px;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.tile{background:var(--panel2);border-radius:8px;padding:8px 10px}
+.tile .k{color:var(--muted);font-size:12px}.tile .v{font-size:18px;font-weight:500}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 10px;font-size:13px}
+.kv .k{color:var(--muted)}.kv .v{overflow-wrap:anywhere}
+.mono,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+pre{background:#0a0c0f;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:420px;white-space:pre-wrap}
+.diff .add{color:#97c459}.diff .del{color:#f09595}
+ul.plain{margin:0;padding-left:18px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:150px 90px minmax(0,1fr);gap:8px;padding:3px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ev{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px solid var(--line)}
+.ev .src{min-width:80px}
+.approval{margin-top:18px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel2)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input[type=text]{background:#0a0c0f;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px 10px;min-width:160px;font:inherit}
+button{background:transparent;color:var(--text);border:1px solid #4a505a;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--text);color:#14171c;font-weight:500;border-color:var(--text)}
+button:focus-visible,input:focus-visible,.row:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.msg{margin-top:8px;font-size:13px}.msg.err{color:var(--red)}.msg.good{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:400}
+.note{color:var(--amber);font-size:12px;margin:4px 0}
+.pm{margin-top:18px}
+.textlink{margin-left:10px;color:var(--accent);font-size:12px}

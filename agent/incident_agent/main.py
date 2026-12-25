@@ -11,7 +11,7 @@ from threading import Lock
 from uuid import uuid4
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 
 from incident_agent.approval import ApprovalDecision, record_decision
 from incident_agent.context import build_context
@@ -173,6 +173,43 @@ def summarise(incident: dict) -> dict:
         "approval_status": incident.get("approval_status"),
         "remediation_status": incident.get("remediation_status"),
     }
+
+
+STATIC_DIR = Path(__file__).parent / "static"
+DASHBOARD_FILES = {
+    "/dashboard": ("dashboard.html", "text/html"),
+    "/dashboard/app.css": ("dashboard.css", "text/css"),
+    "/dashboard/app.js": ("dashboard.js", "text/javascript"),
+}
+DASHBOARD_HEADERS = {
+    # Only this server's own files may load or be called; nothing from outside.
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-store",
+}
+
+
+def _dashboard_file(url_path: str) -> FileResponse:
+    filename, media_type = DASHBOARD_FILES[url_path]
+    return FileResponse(STATIC_DIR / filename, media_type=media_type, headers=DASHBOARD_HEADERS)
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard_page():
+    return _dashboard_file("/dashboard")
+
+
+@app.get("/dashboard/app.css", include_in_schema=False)
+def dashboard_css():
+    return _dashboard_file("/dashboard/app.css")
+
+
+@app.get("/dashboard/app.js", include_in_schema=False)
+def dashboard_js():
+    return _dashboard_file("/dashboard/app.js")
 
 
 @app.get("/health")

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident agent dashboard</title>
+<link rel="stylesheet" href="/dashboard/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Incident agent <span class="sub">progressive delivery</span></div>
+  <div class="top-right">
+    <span id="health" class="pill">checking</span>
+    <span id="updated" class="muted"></span>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+</header>
+<main class="layout">
+  <section class="panel list-panel" aria-label="Incidents">
+    <h2>Incidents</h2>
+    <div id="list" class="list"></div>
+  </section>
+  <section class="panel detail-panel" aria-label="Incident detail">
+    <div id="detail" class="detail"><p class="muted">Select an incident.</p></div>
+  </section>
+</main>
+<section class="panel audit-panel" aria-label="Audit log">
+  <h2>Audit log <span class="muted">(ids, statuses and actor names only)</span></h2>
+  <div id="audit"></div>
+</section>
+<script src="/dashboard/app.js"></script>
+</body>
+</html>
