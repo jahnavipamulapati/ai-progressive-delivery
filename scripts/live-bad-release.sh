@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Releases a deliberately bad version of sample-app (every request fails) and
 # records a timeline: Argo CD sync, canary abort, alert, agent diagnosis.
-# It does NOT recover: after reading the diagnosis, revert the release with git.
+# Saves the full incident record to chaos/runs/. Set RECOVER=1 to also revert the
+# bad release and time the recovery; without it, revert by hand afterwards.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -11,7 +12,7 @@ cleanup() { for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null || true; done; }
 trap cleanup EXIT
 
 echo "=== preflight"
-[ -z "$(git status --porcelain)" ] || { echo "working tree is not clean, stopping"; exit 1; }
+[ -z "$(git status --porcelain -- . ':(exclude)chaos/runs')" ] || { echo "working tree is not clean, stopping"; exit 1; }
 git fetch -q
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "local main differs from origin/main, stopping"; exit 1; }
 PHASE=$(kubectl get rollout sample-app -n sample-app -o jsonpath='{.status.phase}')
@@ -100,6 +101,40 @@ if d:
     print('recommended      :', [a[:120] for a in d['recommended_actions'][:4]])
     print('proposed fix     :', d.get('proposed_remediation'))
 "
-echo
-echo "timeline saved in $TIMELINE"
-echo "THE BAD RELEASE IS STILL IN GIT. Next step: revert it (git revert $BAD_SHA)."
+
+echo "=== saving the incident record"
+OUT="$ROOT/chaos/runs"; mkdir -p "$OUT"
+STAMP=$(date -u -d @"$T0" +%Y%m%dT%H%M%SZ)
+curl -s localhost:18081/incidents | python3 -c "
+import sys, json
+items = [i for i in json.load(sys.stdin) if 'SampleAppCanaryAborted' in i.get('firing', []) and i.get('analyzed')]
+if not items:
+    sys.exit(1)
+json.dump(items[-1], open('$OUT/$STAMP-incident.json', 'w'), indent=2, sort_keys=True)
+print('saved $OUT/$STAMP-incident.json')" || echo "WARNING: no analyzed SampleAppCanaryAborted incident found to save"
+
+if [ "${RECOVER:-0}" = "1" ]; then
+  echo "=== recovering: reverting $BAD_SHA"
+  git revert --no-edit "$BAD_SHA" >/dev/null
+  T1=$(date +%s)
+  git push -q origin main
+  kubectl annotate application sample-app -n argocd argocd.argoproj.io/refresh=normal --overwrite >/dev/null
+  echo "revert pushed at $(date -u +%T) UTC (t1)" | tee -a "$TIMELINE"
+  declare -A REC
+  markr() { local k=$1; shift
+    [ -n "${REC[$k]:-}" ] || { REC[$k]=$(( $(date +%s) - T1 )); printf 'recovery +%4ds  %s\n' "${REC[$k]}" "$*" | tee -a "$TIMELINE"; }; }
+  while [ $(( $(date +%s) - T1 )) -lt 300 ]; do
+    ro=$(kubectl get rollout sample-app -n sample-app -o jsonpath='{.status.phase}|{.status.abort}' 2>/dev/null || true)
+    case "$ro" in Healthy\|*) markr healthy "rollout Healthy again";; esac
+    n=$(curl -s localhost:19090/api/v1/query --data-urlencode 'query=ALERTS{alertname="SampleAppCanaryAborted"}' 2>/dev/null \
+      | python3 -c "import sys,json;print(len(json.load(sys.stdin)['data']['result']))" 2>/dev/null || echo x)
+    if [ -n "${REC[healthy]:-}" ] && [ "$n" = "0" ]; then markr cleared "alert SampleAppCanaryAborted cleared"; break; fi
+    sleep 5
+  done
+  cp "$TIMELINE" "$OUT/$STAMP-timeline.txt"
+  echo "final: $(kubectl get rollout sample-app -n sample-app -o jsonpath='phase={.status.phase} abort={.status.abort}')"
+else
+  cp "$TIMELINE" "$OUT/$STAMP-timeline.txt"
+  echo "THE BAD RELEASE IS STILL IN GIT. Revert it: git revert $BAD_SHA"
+fi
+echo "timeline saved in $TIMELINE and $OUT/$STAMP-timeline.txt"
