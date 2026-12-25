@@ -1,0 +1,10 @@
+{
+  "scenario": "bad-release-error-rate",
+  "description": "Release 1.0.4 sets ERROR_RATE from 0 to 1, so every request on the canary fails. The right fix is to roll the release back.",
+  "faulty_changes": [{"key": "ERROR_RATE", "from": "0", "to": "1"}],
+  "cause_category_terms": ["release", "deploy", "rollout", "version", "configuration", "change"],
+  "wrong_cause_terms": ["latency", "memory", "leak", "database", "connection", "crash", "oom"],
+  "allowed_actions": ["rollback"],
+  "expected_sources": ["prometheus", "kubernetes", "github"],
+  "min_sources": 3
+}
