@@ -25,7 +25,7 @@ check "python venv module"        python3 -m venv --help
 
 echo
 if [ "$missing" -eq 0 ]; then
-  echo "All set. You can start Day 2."
+  echo "All set."
 else
   echo "Some tools are missing. Fix the [MISSING] lines above and run this again."
   exit 1

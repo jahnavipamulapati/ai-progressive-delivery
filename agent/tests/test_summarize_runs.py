@@ -32,3 +32,15 @@ def test_an_even_number_of_runs_uses_the_midpoint(tmp_path):
     (tmp_path / "a-timeline.txt").write_text(RUN.format(sync=10, abort=70))
     (tmp_path / "b-timeline.txt").write_text(RUN.format(sync=10, abort=75))
     assert "| 2 | 72.5 | 70-75 |" in summarize_runs.summarise(tmp_path)
+
+
+def test_another_alert_going_pending_first_is_not_mistaken_for_the_canary_alert(tmp_path):
+    (tmp_path / "a-timeline.txt").write_text(
+        "+  10s  Argo CD synced the bad release\n"
+        "+  81s  alert SampleAppErrorBudgetSlowBurn is pending\n"
+        "+ 116s  alert SampleAppCanaryAborted is pending\n"
+        "+ 145s  alert SampleAppCanaryAborted is firing\n"
+    )
+    table = summarize_runs.summarise(tmp_path)
+    assert "| Alert pending | 1 | 116 | 116-116 |" in table
+    assert "| Alert firing | 1 | 145 | 145-145 |" in table

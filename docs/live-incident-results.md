@@ -1,6 +1,8 @@
 # Live incident test: bad release, canary abort, alert, AI diagnosis
 
-Five runs on the local kind cluster `aipd` on 25 December 2026. Each run pushed a
+Six runs on the local kind cluster `aipd` on 25 December 2026. Runs 1 to 5 used the
+original cluster; run 6 used the cluster after it was deleted and rebuilt from
+scratch (`docs/rebuild-test.md`). Each run pushed a
 deliberately bad release (sample-app 1.0.4, every request fails) to `main` and let
 the real pipeline react: Argo CD, Argo Rollouts canary analysis, Prometheus,
 Alertmanager and the incident agent (Gemini model `gemini-3.5-flash-lite`,
@@ -14,25 +16,29 @@ The table is produced by `python3 scripts/summarize-runs.py`, which reads the sa
 
 | Step | Runs | Median (s) | Range (s) |
 |---|---|---|---|
-| Argo CD synced the bad release | 5 | 10 | 9-12 |
-| Canary started | 5 | 10 | 10-13 |
-| Canary analysis aborted the rollout | 5 | 80 | 74-81 |
-| Alert pending | 5 | 103 | 86-112 |
-| Alert firing | 5 | 132 | 115-141 |
-| Agent received the alert and finished its diagnosis | 5 | 149 | 133-159 |
-| After revert: rollout Healthy again | 4 | 9 | 9-10 |
-| After revert: alert cleared | 4 | 36.5 | 36-37 |
+| Argo CD synced the bad release | 6 | 10 | 9-12 |
+| Canary started | 6 | 10.5 | 10-17 |
+| Canary analysis aborted the rollout | 6 | 80 | 74-81 |
+| Alert pending | 6 | 103.5 | 86-116 |
+| Alert firing | 6 | 132.5 | 115-145 |
+| Agent received the alert and finished its diagnosis | 6 | 150 | 133-168 |
+| After revert: rollout Healthy again | 5 | 9 | 9-11 |
+| After revert: alert cleared | 5 | 36 | 33-37 |
 
 How to read it:
 
 - The canary aborted itself about 80 s after the push, with no human involved.
 - The alert fires about 50 s after the abort (the rule waits 30 s, plus Prometheus
   and Alertmanager delays). The agent has its diagnosis about 17 s after that.
+- Run 6, on the rebuilt cluster, was the slowest run (agent at +168 s) and its canary
+  started at +17 s against 10 to 13 s before. The cause was not investigated, so no
+  claim is made about it. In that run a second alert, `SampleAppErrorBudgetSlowBurn`,
+  went pending at +81 s and never fired; the agent's record lists it as another alert.
 - Argo CD sync times use a manual refresh, which skips the normal Git polling delay
   of up to about 3 minutes.
 - The agent's "received" and "diagnosis completed" times are the same because the
   test polls every 5 s and the diagnosis was always already done at the next poll.
-- Recovery times are from runs 1 to 4, where the script reverted the release. In
+- Recovery times are from runs 1 to 4 and 6, where the script reverted the release. In
   run 5 the revert was done by hand: the rollout was Healthy about 12 s after the
   push, checked every 5 s, so it is not in the table.
 - These are mechanical times, not MTTR. In every run a human decided when to revert.
@@ -41,12 +47,14 @@ How to read it:
 
 - Severity high in every run, confidence 0.95 to 1.0, with root cause "version 1.0.4
   set `faults.errorRate` to 1". Evidence came from all five sources (Alertmanager,
-  Prometheus, Loki, Kubernetes, GitHub) in runs 1 to 4, and from four in run 5 (no Loki).
-  Each item is tied to collected data by the grounding check.
+  Prometheus, Loki, Kubernetes, GitHub) in runs 1 to 4, four in run 5 (no Loki) and
+  three in run 6 (no Prometheus or Loki). In run 6 the collectors did return data from
+  every source with no errors (checked in the saved record); the model chose to cite
+  fewer. Each cited item is tied to collected data by the grounding check.
 - It proposed only a rollback of `sample-app`, which needs human approval.
-- Runs 1 to 4 were scored by the rule-based scorer: 100, 95, 95, 100
-  (`docs/diagnosis-scoring-results.md`). Run 5 has not been scored yet. Run 1's
-  commit message named the cause, so its score is not counted as evidence.
+- All six runs were scored by the rule-based scorer: 100, 95, 95, 100, 100, 95
+  (`docs/diagnosis-scoring-results.md`). Run 1's commit message named the cause, so
+  its score is not counted as evidence.
 - The approval gate was tested: the first decision is recorded and a second one on
   the same incident is refused with HTTP 409.
 - Resolved webhooks and healthy-system alerts are not sent to the model.

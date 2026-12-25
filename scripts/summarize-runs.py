@@ -13,13 +13,13 @@ STEPS = [
     ("Argo CD synced the bad release", "synced"),
     ("Canary started", "canary started"),
     ("Canary analysis aborted the rollout", "ABORTED"),
-    ("Alert pending", "is pending"),
-    ("Alert firing", "is firing"),
+    ("Alert pending", "SampleAppCanaryAborted is pending"),
+    ("Alert firing", "SampleAppCanaryAborted is firing"),
     ("Agent received the alert and finished its diagnosis", "diagnosis completed"),
 ]
 RECOVERY = [
     ("After revert: rollout Healthy again", "rollout Healthy"),
-    ("After revert: alert cleared", "cleared"),
+    ("After revert: alert cleared", "SampleAppCanaryAborted cleared"),
 ]
 FORWARD = re.compile(r"^\+\s*(\d+)s\s+(.*)$")
 BACK = re.compile(r"^recovery \+\s*(\d+)s\s+(.*)$")
