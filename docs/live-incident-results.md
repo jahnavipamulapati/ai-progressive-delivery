@@ -1,8 +1,9 @@
 # Live incident test: bad release, canary abort, alert, AI diagnosis
 
-Six runs on the local kind cluster `aipd` on 25 December 2026. Runs 1 to 5 used the
-original cluster; run 6 used the cluster after it was deleted and rebuilt from
-scratch (`docs/rebuild-test.md`). Each run pushed a
+Seven runs on the local kind cluster `aipd` on 25 December 2026. Runs 1 to 5 used the
+original cluster; runs 6 and 7 used the cluster after it was deleted and rebuilt from
+scratch (`docs/rebuild-test.md`). Run 7 was recorded for the demo video, with a screen
+recorder running on the same machine. Each run pushed a
 deliberately bad release (sample-app 1.0.4, every request fails) to `main` and let
 the real pipeline react: Argo CD, Argo Rollouts canary analysis, Prometheus,
 Alertmanager and the incident agent (Gemini model `gemini-3.5-flash-lite`,
@@ -16,14 +17,14 @@ The table is produced by `python3 scripts/summarize-runs.py`, which reads the sa
 
 | Step | Runs | Median (s) | Range (s) |
 |---|---|---|---|
-| Argo CD synced the bad release | 6 | 10 | 9-12 |
-| Canary started | 6 | 10.5 | 10-17 |
-| Canary analysis aborted the rollout | 6 | 80 | 74-81 |
-| Alert pending | 6 | 103.5 | 86-116 |
-| Alert firing | 6 | 132.5 | 115-145 |
-| Agent received the alert and finished its diagnosis | 6 | 150 | 133-168 |
-| After revert: rollout Healthy again | 5 | 9 | 9-11 |
-| After revert: alert cleared | 5 | 36 | 33-37 |
+| Argo CD synced the bad release | 7 | 10 | 9-13 |
+| Canary started | 7 | 11 | 10-17 |
+| Canary analysis aborted the rollout | 7 | 80 | 74-83 |
+| Alert pending | 7 | 104 | 86-118 |
+| Alert firing | 7 | 133 | 115-148 |
+| Agent received the alert and finished its diagnosis | 7 | 151 | 133-171 |
+| After revert: rollout Healthy again | 6 | 9.5 | 9-17 |
+| After revert: alert cleared | 6 | 36 | 33-37 |
 
 How to read it:
 
@@ -34,11 +35,14 @@ How to read it:
   started at +17 s against 10 to 13 s before. The cause was not investigated, so no
   claim is made about it. In that run a second alert, `SampleAppErrorBudgetSlowBurn`,
   went pending at +81 s and never fired; the agent's record lists it as another alert.
+- Run 7 (demo recording) was the slowest of all: diagnosis at +171 s and rollout recovery
+  17 s after the revert, against 9 to 11 s before. The screen recorder was running, which
+  may have added load, but this was not tested, so it is only a possible explanation.
 - Argo CD sync times use a manual refresh, which skips the normal Git polling delay
   of up to about 3 minutes.
 - The agent's "received" and "diagnosis completed" times are the same because the
   test polls every 5 s and the diagnosis was always already done at the next poll.
-- Recovery times are from runs 1 to 4 and 6, where the script reverted the release. In
+- Recovery times are from runs 1 to 4, 6 and 7, where the script reverted the release. In
   run 5 the revert was done by hand: the rollout was Healthy about 12 s after the
   push, checked every 5 s, so it is not in the table.
 - These are mechanical times, not MTTR. In every run a human decided when to revert.
@@ -52,7 +56,7 @@ How to read it:
   every source with no errors (checked in the saved record); the model chose to cite
   fewer. Each cited item is tied to collected data by the grounding check.
 - It proposed only a rollback of `sample-app`, which needs human approval.
-- All six runs were scored by the rule-based scorer: 100, 95, 95, 100, 100, 95
+- All seven runs were scored by the rule-based scorer: 100, 95, 95, 100, 100, 95, 100
   (`docs/diagnosis-scoring-results.md`). Run 1's commit message named the cause, so
   its score is not counted as evidence.
 - The approval gate was tested: the first decision is recorded and a second one on

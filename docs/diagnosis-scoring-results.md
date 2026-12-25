@@ -15,14 +15,15 @@ truth in general. Run it with:
 | 20261225T144827Z | "Release 1.0.4" | 100 | |
 | 20261225T181143Z | "Release 1.0.4" | 100 | |
 | 20261225T192202Z | "Release 1.0.4" | 95 | supporting evidence from 2 of 3 needed sources; run on the rebuilt cluster |
+| 20261225T200927Z | "Release 1.0.4" | 100 | demo-video run; approval and automatic resolve also exercised |
 
-Clean runs (neutral commit message): 95, 95, 100, 100, 95 (mean 97.0, five runs). Every run named the injected
+Clean runs (neutral commit message): 95, 95, 100, 100, 95, 100 (mean 97.5, six runs). Every run named the injected
 fault, proposed only the allowed rollback, and cited references that exist in
 the record.
 
 ## What these numbers do not show
 
-- One scenario, six runs. This is an easy case: the Git diff and the pod spec
+- One scenario, seven runs. This is an easy case: the Git diff and the pod spec
   change both print `errorRate` / `ERROR_RATE`, so naming the fault needs little
   reasoning. A harder case (a latency or memory fault with no obvious config
   change) has not been scored.

@@ -30,9 +30,9 @@ platform reacts. About 5 minutes. It commits to `main` of this repository.
    appears. Select it, read the diagnosis, and enter your name to approve or reject
    (see [handle an incident](handle-an-incident.md)).
 
-## What to expect (medians of six runs)
+## What to expect (medians of seven runs)
 
-Canary aborted at about 80 s, alert firing at about 130 s, diagnosis at about 150 s,
+Canary aborted at about 80 s, alert firing at about 135 s, diagnosis at about 150 s,
 rollout healthy about 9 s after the revert.
 
 ## Afterwards

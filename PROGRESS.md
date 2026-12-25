@@ -1,7 +1,6 @@
 # Progress
 
-Last updated: 26 December 2026, after Day 14 (README, runbooks, rebuild test). `main` was at `5bd1b8e`
-when this was written.
+Last updated: 26 December 2026, after the Day 15 demo recording. For the exact commit see `git log`.
 
 | Day | Work | Evidence |
 |---|---|---|
@@ -19,7 +18,7 @@ when this was written.
 | 12 | Incidents and audit log saved to a volume; dashboard API | `store.py`, `main.py`, verified across a pod restart |
 | 13 | Dashboard served by the agent (approve or reject with an actor name); five more live runs recorded | `agent/incident_agent/static/`, `chaos/runs/` |
 | 14 | Destroy-and-rebuild test, results write-up, README, runbooks, handoff notes | `docs/rebuild-test.md`, `README.md`, `runbooks/` |
-| 15 | Demo video and final cleanup | not started |
+| 15 | Demo recorded (run 7); incidents are marked resolved when the alert clears; final cleanup in progress | `chaos/runs/`, `agent/incident_agent/main.py` |
 
 ## Measured results
 
@@ -27,14 +26,14 @@ All from saved files in `chaos/runs/`; recompute with `python3 scripts/summarize
 
 | Measurement | Value |
 |---|---|
-| Canary aborted automatically | 80 s median (74-81), 6 runs |
-| Alert firing | 132.5 s median (115-145), 6 runs |
-| Agent diagnosis ready | 150 s median (133-168), 6 runs |
-| Rollout healthy after revert | 9 s median (9-11), 5 runs |
-| Alert cleared after revert | 36 s median (33-37), 5 runs |
+| Canary aborted automatically | 80 s median (74-83), 7 runs |
+| Alert firing | 133 s median (115-148), 7 runs |
+| Agent diagnosis ready | 151 s median (133-171), 7 runs |
+| Rollout healthy after revert | 9.5 s median (9-17), 6 runs |
+| Alert cleared after revert | 36 s median (33-37), 6 runs |
 | Platform rebuilt from scratch | 1015 s (about 16 min), warm Docker cache, 1 run |
-| Diagnosis score (rule-based) | 97.0 mean over five clean runs; one easy scenario |
-| Tests | 238 in CI (app and agent) |
+| Diagnosis score (rule-based) | 97.5 mean over six clean runs; one easy scenario |
+| Tests | 242 in CI (app and agent) |
 
 ## Measured versus not measured
 
@@ -53,4 +52,4 @@ one run each, with manual recovery and a stub agent.
 - Gemini calls are retried on temporary errors but not rate limited.
 - Loki time window for the agent is a fixed 30 minutes, not bounded to the release.
 - `loki-stack` is a deprecated chart (works, pinned at 2.10.3).
-- Dashboard screenshot of the approved state not yet taken (Day 15).
+- Dashboard screenshot of the approved state not yet added to the README.

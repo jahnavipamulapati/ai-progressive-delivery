@@ -28,20 +28,22 @@ project. Repository: `jahnavipamulapati/ai-progressive-delivery` (public).
 
 ## State when this was written
 
-- `main` at `5bd1b8e`, CI green (test, build-scan-publish, build-scan-publish-agent).
+- `main` is up to date with all of this (see `git log`), CI green (test, build-scan-publish, build-scan-publish-agent).
 - Cluster `aipd` was rebuilt from scratch on 25 December 2026 and is healthy. The real agent runs with image
-  `ghcr.io/jahnavipamulapati/incident-agent:124780d5ec774951e8c5673f31c0066118e0e8ef`, pinned in
-  `infra/incident-agent.yaml`. The Gemini secret exists. The agent's volume holds the incident from run 6.
+  `ghcr.io/jahnavipamulapati/incident-agent:f30807bdb8442f1ec0b97c2985764ba3e68af090`, pinned in
+  `infra/incident-agent.yaml`. The Gemini secret exists. The agent's volume holds the incidents from runs 6 and 7 and one old resolved notice.
 - `helm/app/values.yaml` is at the healthy version 1.0.3 with `errorRate: "0"`.
 - If the cluster was stopped or deleted, rebuild: see `runbooks/troubleshooting.md` and `docs/rebuild-test.md`.
 
-## Day 15 plan
+## Day 15 status
 
-1. Record the demo: push the bad release, show the canary abort, the alert, the incident on the dashboard,
-   approve with a name, revert, recovery. Scripted by `runbooks/run-the-live-test.md`.
-2. Take a screenshot of the approved state with its audit row and add it to the README.
-3. Cleanup: check no secrets in the repo or history, tidy `chaos/runs/` if wanted, tag a release, re-read the
-   README against the saved results.
+Done: the demo was recorded (run 7); incidents are marked resolved when the alert clears; the README, runbooks,
+rebuild test and these notes are written.
+
+Left:
+1. Add a screenshot of the approved state to the README (`docs/images/`).
+2. Link the demo video from the README (upload it first; GitHub cannot play large videos inline).
+3. Cleanup: final secret scan, tag a release, re-read the README against the saved results.
 4. Draft resume bullets using only the measured numbers in `PROGRESS.md`.
 5. After that: the interview-preparation guide.
 

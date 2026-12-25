@@ -11,15 +11,15 @@ measured and is reproducible from files in this repository.
 
 ## What was measured
 
-Bad release (every request fails) pushed to `main`, six runs, medians:
+Bad release (every request fails) pushed to `main`, seven runs, medians:
 
 | Step | Median | Range | Runs |
 |---|---|---|---|
-| Canary analysis aborts the rollout on its own | 80 s | 74-81 s | 6 |
-| Alert `SampleAppCanaryAborted` firing | 132.5 s | 115-145 s | 6 |
-| Agent has a diagnosis ready | 150 s | 133-168 s | 6 |
-| Rollout Healthy again after `git revert` | 9 s | 9-11 s | 5 |
-| Alert cleared after `git revert` | 36 s | 33-37 s | 5 |
+| Canary analysis aborts the rollout on its own | 80 s | 74-83 s | 7 |
+| Alert `SampleAppCanaryAborted` firing | 133 s | 115-148 s | 7 |
+| Agent has a diagnosis ready | 151 s | 133-171 s | 7 |
+| Rollout Healthy again after `git revert` | 9.5 s | 9-17 s | 6 |
+| Alert cleared after `git revert` | 36 s | 33-37 s | 6 |
 
 Seconds after the push. Recompute the table from the saved runs with
 `python3 scripts/summarize-runs.py`. Details and caveats:
@@ -31,13 +31,13 @@ Seconds after the push. Recompute the table from the saved runs with
   (warm Docker cache), then passed the same end-to-end test
   ([docs/rebuild-test.md](docs/rebuild-test.md)).
 - The agent's diagnosis was scored against a ground-truth file by a rule-based
-  scorer: mean 97.0 over five runs with a neutral commit message
+  scorer: mean 97.5 over six runs with a neutral commit message
   ([docs/diagnosis-scoring-results.md](docs/diagnosis-scoring-results.md)).
   This is one easy scenario: the Git diff names the faulty setting. It is not a general
   accuracy figure.
 - Five chaos scenarios (error spike, latency, database failure, memory leak, startup
   crash) were run once each against an earlier stub agent: [docs/chaos-results.md](docs/chaos-results.md).
-- CI runs lint, 238 tests, and a Trivy image scan that blocks CRITICAL findings
+- CI runs lint, 242 tests, and a Trivy image scan that blocks CRITICAL findings
   (the gate was proven to block a vulnerable build: [docs/security-gate-proof.md](docs/security-gate-proof.md)).
 
 ## How it works
@@ -74,7 +74,7 @@ flowchart LR
 5. **Decide.** The only action the agent may propose is `rollback`, and it needs a
    named human to approve it on the dashboard or through the REST endpoint. A second
    decision on the same incident is refused (HTTP 409). Every step is written to an
-   audit log.
+   audit log, and when the alert clears the incident is marked resolved.
 6. **Fix.** A guarded step can open a rollback pull request to Git; GitOps then does
    the rollback. The agent never changes the cluster itself.
 
