@@ -9,6 +9,10 @@ measured and is reproducible from files in this repository.
 
 ![Incident dashboard showing a bad release, the verified facts and the diff](docs/images/dashboard-incident.png)
 
+A named person approves the proposed rollback, and the incident is marked resolved once the alert clears:
+
+![Approved incident with the audit log](docs/images/dashboard-approved.png)
+
 ## What was measured
 
 Bad release (every request fails) pushed to `main`, seven runs, medians:
