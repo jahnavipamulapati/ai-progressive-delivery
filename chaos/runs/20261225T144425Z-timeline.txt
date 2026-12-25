@@ -1,0 +1,11 @@
+bad release commit: a52320629e90fa0dcb8ba1bb14af0b001ffddf51   t0: 2026-12-25T14:44:25Z
++  10s  Argo CD synced the bad release
++  10s  canary started (rollout phase Progressing)
++  74s  rollout ABORTED by canary analysis (phase Degraded)
++  86s  alert SampleAppCanaryAborted is pending
++ 115s  alert SampleAppCanaryAborted is firing
++ 133s  agent received an alert (firing: analyzed=True)
++ 133s  agent diagnosis completed
+revert pushed at 14:46:47 UTC (t1)
+recovery +  10s  rollout Healthy again
+recovery +  37s  alert SampleAppCanaryAborted cleared

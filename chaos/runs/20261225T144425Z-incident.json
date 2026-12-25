@@ -1,0 +1,1293 @@
+{
+  "ai_status": "completed",
+  "analyzed": true,
+  "approval_status": "pending",
+  "context": {
+    "collected_at": "2026-12-25T14:46:25.664668+00:00",
+    "collection_errors": [],
+    "evidence": {
+      "github": {
+        "commits": [
+          {
+            "additions": 2,
+            "author": "Jahnavi Pamulapati",
+            "committed_at": "2026-12-25T14:44:25Z",
+            "deletions": 2,
+            "file": "helm/app/values.yaml",
+            "message": "Release 1.0.4",
+            "patch": {
+              "available": true,
+              "changes": [
+                "- app.version: \"1.0.3\"",
+                "+ app.version: \"1.0.4\"",
+                "- faults.errorRate: \"0\"",
+                "+ faults.errorRate: \"1\""
+              ],
+              "truncated": false
+            },
+            "sha": "a52320629e90fa0dcb8ba1bb14af0b001ffddf51",
+            "short_sha": "a52320629e90",
+            "status": "modified"
+          },
+          {
+            "additions": 2,
+            "author": "Jahnavi Pamulapati",
+            "committed_at": "2026-12-25T14:42:42Z",
+            "deletions": 2,
+            "file": "helm/app/values.yaml",
+            "message": "Revert \"Release 1.0.4\"",
+            "patch": {
+              "available": true,
+              "changes": [
+                "- app.version: \"1.0.4\"",
+                "+ app.version: \"1.0.3\"",
+                "- faults.errorRate: \"1\"",
+                "+ faults.errorRate: \"0\""
+              ],
+              "truncated": false
+            },
+            "sha": "2c973d1699ea1b0b62da774fabd5ce4770fef696",
+            "short_sha": "2c973d1699ea",
+            "status": "modified"
+          },
+          {
+            "additions": 2,
+            "author": "Jahnavi Pamulapati",
+            "committed_at": "2026-12-25T14:40:12Z",
+            "deletions": 2,
+            "file": "helm/app/values.yaml",
+            "message": "Release 1.0.4",
+            "patch": {
+              "available": true,
+              "changes": [
+                "- app.version: \"1.0.3\"",
+                "+ app.version: \"1.0.4\"",
+                "- faults.errorRate: \"0\"",
+                "+ faults.errorRate: \"1\""
+              ],
+              "truncated": false
+            },
+            "sha": "548c2918fd741e9a86f1bb4e33ee691993430de3",
+            "short_sha": "548c2918fd74",
+            "status": "modified"
+          },
+          {
+            "additions": 2,
+            "author": "Jahnavi Pamulapati",
+            "committed_at": "2026-12-25T14:37:40Z",
+            "deletions": 2,
+            "file": "helm/app/values.yaml",
+            "message": "Revert \"Release 1.0.4: BAD release on purpose to test the incident agent\"",
+            "patch": {
+              "available": true,
+              "changes": [
+                "- app.version: \"1.0.4\"",
+                "+ app.version: \"1.0.3\"",
+                "- faults.errorRate: \"1\"",
+                "+ faults.errorRate: \"0\""
+              ],
+              "truncated": false
+            },
+            "sha": "e19bb242efad4b2492b255472d46c6d9cc1abcf4",
+            "short_sha": "e19bb242efad",
+            "status": "modified"
+          },
+          {
+            "additions": 2,
+            "author": "Jahnavi Pamulapati",
+            "committed_at": "2026-12-25T14:35:04Z",
+            "deletions": 2,
+            "file": "helm/app/values.yaml",
+            "message": "Release 1.0.4: BAD release on purpose to test the incident agent",
+            "patch": {
+              "available": true,
+              "changes": [
+                "- app.version: \"1.0.3\"",
+                "+ app.version: \"1.0.4\"",
+                "- faults.errorRate: \"0\"",
+                "+ faults.errorRate: \"1\""
+              ],
+              "truncated": false
+            },
+            "sha": "6d002bd00a0499da27c56e344071a92048d0ed38",
+            "short_sha": "6d002bd00a04",
+            "status": "modified"
+          }
+        ],
+        "errors": [],
+        "file": "helm/app/values.yaml",
+        "release_snapshot": {
+          "branch": "main",
+          "captured_at": "2026-12-25T14:46:30.509488+00:00",
+          "head_sha": "a52320629e90fa0dcb8ba1bb14af0b001ffddf51",
+          "repository": "jahnavipamulapati/ai-progressive-delivery",
+          "values_file": "helm/app/values.yaml",
+          "values_sha256": "363916f38a86d67daeed9670c61e54fbcc69eaf2ef8964ce817d1be0bcd83a15"
+        },
+        "repository": "jahnavipamulapati/ai-progressive-delivery",
+        "source": "github"
+      },
+      "kubernetes": {
+        "analysis_runs": [
+          {
+            "created": "2026-12-25T14:44:39Z",
+            "message": "Metric \"error-ratio\" assessed Failed due to failed (2) > failureLimit (1)",
+            "metrics": [
+              {
+                "errors": 0,
+                "failed": 0,
+                "measurements": [
+                  {
+                    "phase": "Successful",
+                    "value": "[0.0475]"
+                  },
+                  {
+                    "phase": "Successful",
+                    "value": "[0.0475]"
+                  }
+                ],
+                "name": "p95-latency",
+                "phase": "Successful",
+                "successful": 2
+              },
+              {
+                "errors": 0,
+                "failed": 2,
+                "measurements": [
+                  {
+                    "phase": "Failed",
+                    "value": "[1]"
+                  },
+                  {
+                    "phase": "Failed",
+                    "value": "[1]"
+                  }
+                ],
+                "name": "error-ratio",
+                "phase": "Failed",
+                "successful": 0
+              }
+            ],
+            "name": "sample-app-67bb6fcf4d-13-1",
+            "phase": "Failed"
+          },
+          {
+            "created": "2026-12-25T14:40:27Z",
+            "message": "Metric \"error-ratio\" assessed Failed due to failed (2) > failureLimit (1)",
+            "metrics": [
+              {
+                "errors": 0,
+                "failed": 2,
+                "measurements": [
+                  {
+                    "phase": "Failed",
+                    "value": "[1]"
+                  },
+                  {
+                    "phase": "Failed",
+                    "value": "[1]"
+                  }
+                ],
+                "name": "error-ratio",
+                "phase": "Failed",
+                "successful": 0
+              },
+              {
+                "errors": 0,
+                "failed": 0,
+                "measurements": [
+                  {
+                    "phase": "Successful",
+                    "value": "[0.0475]"
+                  },
+                  {
+                    "phase": "Successful",
+                    "value": "[0.04750000000000001]"
+                  }
+                ],
+                "name": "p95-latency",
+                "phase": "Successful",
+                "successful": 2
+              }
+            ],
+            "name": "sample-app-67bb6fcf4d-11-1",
+            "phase": "Failed"
+          },
+          {
+            "created": "2026-12-25T14:35:21Z",
+            "message": "Metric \"error-ratio\" assessed Failed due to failed (2) > failureLimit (1)",
+            "metrics": [
+              {
+                "errors": 0,
+                "failed": 2,
+                "measurements": [
+                  {
+                    "phase": "Failed",
+                    "value": "[1]"
+                  },
+                  {
+                    "phase": "Failed",
+                    "value": "[1]"
+                  }
+                ],
+                "name": "error-ratio",
+                "phase": "Failed",
+                "successful": 0
+              },
+              {
+                "errors": 0,
+                "failed": 0,
+                "measurements": [
+                  {
+                    "phase": "Successful",
+                    "value": "[0.0475]"
+                  },
+                  {
+                    "phase": "Successful",
+                    "value": "[0.0475]"
+                  }
+                ],
+                "name": "p95-latency",
+                "phase": "Successful",
+                "successful": 2
+              }
+            ],
+            "name": "sample-app-67bb6fcf4d-9-1",
+            "phase": "Failed"
+          }
+        ],
+        "argocd": {
+          "deployed_commit": "a52320629e90fa0dcb8ba1bb14af0b001ffddf51",
+          "health": "Degraded",
+          "recent_deployments": [
+            {
+              "commit": "a52320629e90fa0dcb8ba1bb14af0b001ffddf51",
+              "deployed_at": "2026-12-25T14:44:33Z"
+            },
+            {
+              "commit": "2c973d1699ea1b0b62da774fabd5ce4770fef696",
+              "deployed_at": "2026-12-25T14:42:49Z"
+            },
+            {
+              "commit": "548c2918fd741e9a86f1bb4e33ee691993430de3",
+              "deployed_at": "2026-12-25T14:40:20Z"
+            }
+          ],
+          "sync": "Synced"
+        },
+        "collected_at": "2026-12-25T14:46:25.664668+00:00",
+        "errors": [],
+        "events": [
+          {
+            "count": 1,
+            "message": "Metric 'error-ratio' Completed. Result: Failed",
+            "object": "AnalysisRun/sample-app-67bb6fcf4d-13-1",
+            "reason": "MetricFailed",
+            "time": "2026-12-25T14:45:39+00:00",
+            "type": "Warning"
+          },
+          {
+            "count": 1,
+            "message": "Metric 'p95-latency' Completed. Result: Successful",
+            "object": "AnalysisRun/sample-app-67bb6fcf4d-13-1",
+            "reason": "MetricSuccessful",
+            "time": "2026-12-25T14:45:39+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Analysis Completed. Result: Failed",
+            "object": "AnalysisRun/sample-app-67bb6fcf4d-13-1",
+            "reason": "AnalysisRunFailed",
+            "time": "2026-12-25T14:45:39+00:00",
+            "type": "Warning"
+          },
+          {
+            "count": 2,
+            "message": "(combined from similar events): Scaled up ReplicaSet sample-app-f8fff8c86 (revision 12) from 4 to 5",
+            "object": "Rollout/sample-app",
+            "reason": "ScalingReplicaSet",
+            "time": "2026-12-25T14:45:39+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Step Analysis Run 'sample-app-67bb6fcf4d-13-1' Status New: 'Failed' Previous: 'Running'",
+            "object": "Rollout/sample-app",
+            "reason": "AnalysisRunFailed",
+            "time": "2026-12-25T14:45:39+00:00",
+            "type": "Warning"
+          },
+          {
+            "count": 1,
+            "message": "Rollout aborted update to revision 13: Step-based analysis phase error/failed: Metric \"error-ratio\" assessed Failed due to failed (2) > failureLimit (1)",
+            "object": "Rollout/sample-app",
+            "reason": "RolloutAborted",
+            "time": "2026-12-25T14:45:39+00:00",
+            "type": "Warning"
+          },
+          {
+            "count": 1,
+            "message": "Readiness probe failed: Get \"http://10.244.1.32:8000/health\": dial tcp 10.244.1.32:8000: connect: connection refused",
+            "object": "Pod/sample-app-f8fff8c86-jw9z8",
+            "reason": "Unhealthy",
+            "time": "2026-12-25T14:44:33+00:00",
+            "type": "Warning"
+          },
+          {
+            "count": 3,
+            "message": "Rollback to stable ReplicaSets",
+            "object": "Rollout/sample-app",
+            "reason": "SkipSteps",
+            "time": "2026-12-25T14:42:49+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Rollout updated to revision 12",
+            "object": "Rollout/sample-app",
+            "reason": "RolloutUpdated",
+            "time": "2026-12-25T14:42:49+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Metric 'error-ratio' Completed. Result: Failed",
+            "object": "AnalysisRun/sample-app-67bb6fcf4d-11-1",
+            "reason": "MetricFailed",
+            "time": "2026-12-25T14:41:27+00:00",
+            "type": "Warning"
+          },
+          {
+            "count": 1,
+            "message": "Metric 'p95-latency' Completed. Result: Successful",
+            "object": "AnalysisRun/sample-app-67bb6fcf4d-11-1",
+            "reason": "MetricSuccessful",
+            "time": "2026-12-25T14:41:27+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Analysis Completed. Result: Failed",
+            "object": "AnalysisRun/sample-app-67bb6fcf4d-11-1",
+            "reason": "AnalysisRunFailed",
+            "time": "2026-12-25T14:41:27+00:00",
+            "type": "Warning"
+          },
+          {
+            "count": 1,
+            "message": "Step Analysis Run 'sample-app-67bb6fcf4d-11-1' Status New: 'Failed' Previous: 'Running'",
+            "object": "Rollout/sample-app",
+            "reason": "AnalysisRunFailed",
+            "time": "2026-12-25T14:41:27+00:00",
+            "type": "Warning"
+          },
+          {
+            "count": 1,
+            "message": "Rollout aborted update to revision 11: Step-based analysis phase error/failed: Metric \"error-ratio\" assessed Failed due to failed (2) > failureLimit (1)",
+            "object": "Rollout/sample-app",
+            "reason": "RolloutAborted",
+            "time": "2026-12-25T14:41:27+00:00",
+            "type": "Warning"
+          },
+          {
+            "count": 1,
+            "message": "Scaled up ReplicaSet sample-app-f8fff8c86 (revision 10) from 4 to 5",
+            "object": "Rollout/sample-app",
+            "reason": "ScalingReplicaSet",
+            "time": "2026-12-25T14:41:27+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Scaled down ReplicaSet sample-app-67bb6fcf4d (revision 11) from 1 to 0",
+            "object": "Rollout/sample-app",
+            "reason": "ScalingReplicaSet",
+            "time": "2026-12-25T14:41:27+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 3,
+            "message": "Rollout step 1/4 completed (setWeight: 20)",
+            "object": "Rollout/sample-app",
+            "reason": "RolloutStepCompleted",
+            "time": "2026-12-25T14:40:27+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Step Analysis Run 'sample-app-67bb6fcf4d-11-1' Status New: 'Running' Previous: ''",
+            "object": "Rollout/sample-app",
+            "reason": "AnalysisRunRunning",
+            "time": "2026-12-25T14:40:27+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Rollout updated to revision 11",
+            "object": "Rollout/sample-app",
+            "reason": "RolloutUpdated",
+            "time": "2026-12-25T14:40:20+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Rollout not completed, started update to revision 11 (67bb6fcf4d)",
+            "object": "Rollout/sample-app",
+            "reason": "RolloutNotCompleted",
+            "time": "2026-12-25T14:40:20+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Scaled down ReplicaSet sample-app-f8fff8c86 (revision 10) from 5 to 4",
+            "object": "Rollout/sample-app",
+            "reason": "ScalingReplicaSet",
+            "time": "2026-12-25T14:40:20+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Scaled up ReplicaSet sample-app-67bb6fcf4d (revision 11) from 0 to 1",
+            "object": "Rollout/sample-app",
+            "reason": "ScalingReplicaSet",
+            "time": "2026-12-25T14:40:20+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Rollout updated to revision 10",
+            "object": "Rollout/sample-app",
+            "reason": "RolloutUpdated",
+            "time": "2026-12-25T14:37:47+00:00",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Metric 'error-ratio' Completed. Result: Failed",
+            "object": "AnalysisRun/sample-app-67bb6fcf4d-9-1",
+            "reason": "MetricFailed",
+            "time": "2026-12-25T14:36:21+00:00",
+            "type": "Warning"
+          },
+          {
+            "count": 1,
+            "message": "Metric 'p95-latency' Completed. Result: Successful",
+            "object": "AnalysisRun/sample-app-67bb6fcf4d-9-1",
+            "reason": "MetricSuccessful",
+            "time": "2026-12-25T14:36:21+00:00",
+            "type": "Normal"
+          }
+        ],
+        "pods": [
+          {
+            "age_minutes": 1700,
+            "last_termination": {
+              "at": "2026-12-25T08:47:37Z",
+              "exit_code": 255,
+              "reason": "Unknown"
+            },
+            "name": "sample-app-f8fff8c86-4j5jb",
+            "ready": true,
+            "release": "f8fff8c86",
+            "restarts": 1,
+            "state": "Running"
+          },
+          {
+            "age_minutes": 1,
+            "last_termination": null,
+            "name": "sample-app-f8fff8c86-c8c5p",
+            "ready": true,
+            "release": "f8fff8c86",
+            "restarts": 0,
+            "state": "Running"
+          },
+          {
+            "age_minutes": 1696,
+            "last_termination": {
+              "at": "2026-12-25T08:47:37Z",
+              "exit_code": 255,
+              "reason": "Unknown"
+            },
+            "name": "sample-app-f8fff8c86-k5bdv",
+            "ready": true,
+            "release": "f8fff8c86",
+            "restarts": 1,
+            "state": "Running"
+          },
+          {
+            "age_minutes": 1699,
+            "last_termination": {
+              "at": "2026-12-25T08:47:37Z",
+              "exit_code": 255,
+              "reason": "Unknown"
+            },
+            "name": "sample-app-f8fff8c86-ldftl",
+            "ready": true,
+            "release": "f8fff8c86",
+            "restarts": 1,
+            "state": "Running"
+          },
+          {
+            "age_minutes": 1697,
+            "last_termination": {
+              "at": "2026-12-25T08:47:37Z",
+              "exit_code": 255,
+              "reason": "Unknown"
+            },
+            "name": "sample-app-f8fff8c86-zxj52",
+            "ready": true,
+            "release": "f8fff8c86",
+            "restarts": 1,
+            "state": "Running"
+          }
+        ],
+        "revisions": [
+          {
+            "changes_from_previous": [
+              "APP_VERSION: 1.0.3 -> 1.0.4",
+              "ERROR_RATE: 0 -> 1"
+            ],
+            "created": "2026-12-20T13:37:27Z",
+            "env": {
+              "APP_VERSION": "1.0.4",
+              "CRASH_ON_START": "false",
+              "DB_PORT": "5432",
+              "ERROR_RATE": "1",
+              "LATENCY_MS": "0",
+              "LEAK_KB_PER_REQUEST": "0"
+            },
+            "image_tag": "8ecd7172976a",
+            "is_latest": true,
+            "is_stable": false,
+            "ready": 0,
+            "release": "67bb6fcf4d",
+            "replicas": 0,
+            "revision": 13
+          },
+          {
+            "changes_from_previous": [
+              "APP_VERSION: 1.0.2 -> 1.0.3"
+            ],
+            "created": "2026-12-20T13:27:22Z",
+            "env": {
+              "APP_VERSION": "1.0.3",
+              "CRASH_ON_START": "false",
+              "DB_PORT": "5432",
+              "ERROR_RATE": "0",
+              "LATENCY_MS": "0",
+              "LEAK_KB_PER_REQUEST": "0"
+            },
+            "image_tag": "8ecd7172976a",
+            "is_latest": false,
+            "is_stable": true,
+            "ready": 5,
+            "release": "f8fff8c86",
+            "replicas": 5,
+            "revision": 12
+          },
+          {
+            "changes_from_previous": [
+              "image: 691f6e280c74 -> 8ecd7172976a",
+              "APP_VERSION: 1.0.1 -> 1.0.2"
+            ],
+            "created": "2026-12-17T17:17:07Z",
+            "env": {
+              "APP_VERSION": "1.0.2",
+              "CRASH_ON_START": "false",
+              "DB_PORT": "5432",
+              "ERROR_RATE": "0",
+              "LATENCY_MS": "0",
+              "LEAK_KB_PER_REQUEST": "0"
+            },
+            "image_tag": "8ecd7172976a",
+            "is_latest": false,
+            "is_stable": false,
+            "ready": 0,
+            "release": "667d6c885",
+            "replicas": 0,
+            "revision": 3
+          },
+          {
+            "changes_from_previous": [],
+            "created": "2026-12-17T06:58:16Z",
+            "env": {
+              "APP_VERSION": "1.0.1",
+              "CRASH_ON_START": "false",
+              "DB_PORT": "5432",
+              "ERROR_RATE": "0",
+              "LATENCY_MS": "0",
+              "LEAK_KB_PER_REQUEST": "0"
+            },
+            "image_tag": "691f6e280c74",
+            "is_latest": false,
+            "is_stable": false,
+            "ready": 0,
+            "release": "5db86856d4",
+            "replicas": 0,
+            "revision": 2
+          }
+        ],
+        "rollout": {
+          "aborted": true,
+          "current_release": "67bb6fcf4d",
+          "desired_env": {
+            "APP_VERSION": "1.0.4",
+            "CRASH_ON_START": "false",
+            "DB_PORT": "5432",
+            "ERROR_RATE": "1",
+            "LATENCY_MS": "0",
+            "LEAK_KB_PER_REQUEST": "0"
+          },
+          "desired_image_tag": "8ecd7172976a",
+          "message": "RolloutAborted: Rollout aborted update to revision 13: Step-based analysis phase error/failed: Metric \"error-ratio\" assessed Failed due to failed (2) > failureLimit (1)",
+          "phase": "Degraded",
+          "replicas": {
+            "availableReplicas": 5,
+            "readyReplicas": 5,
+            "replicas": 5,
+            "updatedReplicas": 0
+          },
+          "stable_release": "f8fff8c86",
+          "step": "0/4"
+        },
+        "source": "kubernetes"
+      },
+      "loki": {
+        "error_log_by_pod": {
+          "sample-app-67bb6fcf4d-h6xqk": 54,
+          "sample-app-67bb6fcf4d-hs2jh": 60,
+          "sample-app-67bb6fcf4d-qdc2n": 56
+        },
+        "error_log_groups": [
+          {
+            "count": 170,
+            "example": "2026-12-25 14:45:39,287 level=ERROR msg=internal error while listing items",
+            "first_seen": "2026-12-25T14:35:21.765309+00:00",
+            "last_seen": "2026-12-25T14:45:39.288182+00:00",
+            "message": "internal error while listing items",
+            "pods": {
+              "sample-app-67bb6fcf4d-h6xqk": 54,
+              "sample-app-67bb6fcf4d-hs2jh": 60,
+              "sample-app-67bb6fcf4d-qdc2n": 56
+            }
+          }
+        ],
+        "error_log_lines_read": 170,
+        "error_log_other_groups": 0,
+        "error_log_total": 170,
+        "errors": [],
+        "source": "loki",
+        "warnings": [],
+        "window": {
+          "end": "2026-12-25T14:46:25.664668+00:00",
+          "start": "2026-12-25T14:16:25.664668+00:00"
+        }
+      },
+      "prometheus": {
+        "by_release": [
+          {
+            "error_ratio": 1.0,
+            "p95_latency_seconds": 0.0475,
+            "release": "67bb6fcf4d",
+            "requests_per_second": 0.4875
+          },
+          {
+            "error_ratio": 0.0,
+            "p95_latency_seconds": 0.0475,
+            "release": "f8fff8c86",
+            "requests_per_second": 3.928
+          }
+        ],
+        "errors": [],
+        "other_alerts": [
+          {
+            "alertname": "SampleAppCanaryAborted",
+            "labels": {
+              "severity": "page",
+              "slo": "release"
+            },
+            "state": "firing"
+          },
+          {
+            "alertname": "KubePodNotReady",
+            "labels": {
+              "job": "kube-state-metrics",
+              "namespace": "sample-app",
+              "pod": "sample-app-f8fff8c86-c8c5p",
+              "severity": "warning"
+            },
+            "state": "pending"
+          }
+        ],
+        "pod_restarts": [],
+        "snapshot": {
+          "error_ratio_1h": 0.01746,
+          "error_ratio_5m": 0.04319,
+          "p95_latency_seconds": 0.0475,
+          "requests_per_second": 4.515
+        },
+        "source": "prometheus",
+        "trends": {
+          "error_ratio_by_release": [
+            {
+              "labels": {
+                "rollouts_pod_template_hash": "67bb6fcf4d"
+              },
+              "last": 1.0,
+              "max": 1.0,
+              "mean": 1.0,
+              "min": 1.0,
+              "points": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "labels": {
+                "rollouts_pod_template_hash": "f8fff8c86"
+              },
+              "last": 0.0,
+              "max": 0.0,
+              "mean": 0.0,
+              "min": 0.0,
+              "points": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "memory_bytes_by_pod": [
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod0be48f07_e7ff_425e_9af2_82c55671021a.slice/cri-containerd-b2fbfcbcfaee24c9dec8fbfb747f05fedc801927fa12ce0a4427cfa48e04546b.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "b2fbfcbcfaee24c9dec8fbfb747f05fedc801927fa12ce0a4427cfa48e04546b",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-67bb6fcf4d-qffx6",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 44410000.0,
+              "max": 44410000.0,
+              "mean": 44410000.0,
+              "min": 44410000.0,
+              "points": [
+                44410000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod2b69332b_90a1_4f5c_8e36_027e6fbb1b3f.slice/cri-containerd-057867f481451ca9f2ec620397ffdb1734de3240991ef8f15f6c99356b6072fe.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "057867f481451ca9f2ec620397ffdb1734de3240991ef8f15f6c99356b6072fe",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-67bb6fcf4d-h6xqk",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 39400000.0,
+              "max": 39400000.0,
+              "mean": 27510000.0,
+              "min": 4243000.0,
+              "points": [
+                4243000.0,
+                38880000.0,
+                39400000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod322ff0a0_98c7_44c5_a870_03574a0dd096.slice/cri-containerd-adcfd6483ba032c0cc6ff5d3dc8088219bc5e3eb9a5a37b7f1627fa716665dfe.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "adcfd6483ba032c0cc6ff5d3dc8088219bc5e3eb9a5a37b7f1627fa716665dfe",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-f8fff8c86-c74b6",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 38950000.0,
+              "max": 39600000.0,
+              "mean": 39000000.0,
+              "min": 38720000.0,
+              "points": [
+                38720000.0,
+                39040000.0,
+                38820000.0,
+                39360000.0,
+                38850000.0,
+                38870000.0,
+                39400000.0,
+                38910000.0,
+                39190000.0,
+                38950000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod3ed7d16e_8a91_4e71_a03c_5599c3fd47f8.slice/cri-containerd-1c3889b35d29c48056d4e2988d8de50ba66d23c36fed4b0a51aad8b6678d4206.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "1c3889b35d29c48056d4e2988d8de50ba66d23c36fed4b0a51aad8b6678d4206",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-f8fff8c86-c8c5p",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 39280000.0,
+              "max": 39280000.0,
+              "mean": 39120000.0,
+              "min": 38960000.0,
+              "points": [
+                38960000.0,
+                39280000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod488c4a37_be7e_407f_a666_765bf178a044.slice/cri-containerd-09f408caaf0be172c60ce5a0e6f912828abead183532c64b3a6707c68e639266.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "09f408caaf0be172c60ce5a0e6f912828abead183532c64b3a6707c68e639266",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-67bb6fcf4d-hs2jh",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 38770000.0,
+              "max": 38770000.0,
+              "mean": 27520000.0,
+              "min": 5022000.0,
+              "points": [
+                5022000.0,
+                38760000.0,
+                38770000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod65ceb89b_3167_49b3_8fee_8d748939f85f.slice/cri-containerd-999223fcc24261ccd6ece4e80088e2bf8582ad2b882a5ccb7fcd58bbc2a44d93.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "999223fcc24261ccd6ece4e80088e2bf8582ad2b882a5ccb7fcd58bbc2a44d93",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-f8fff8c86-jw9z8",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 38790000.0,
+              "max": 38790000.0,
+              "mean": 38770000.0,
+              "min": 38740000.0,
+              "points": [
+                38740000.0,
+                38760000.0,
+                38760000.0,
+                38790000.0,
+                38790000.0,
+                38790000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod947e7281_a16b_4224_a786_9f6247dd1df4.slice/cri-containerd-3e4f8ee2988afa95618b042e96982b9c186d885d87405edb2dc4a995678823fa.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "3e4f8ee2988afa95618b042e96982b9c186d885d87405edb2dc4a995678823fa",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-f8fff8c86-zxj52",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 39190000.0,
+              "max": 40470000.0,
+              "mean": 39330000.0,
+              "min": 38540000.0,
+              "points": [
+                38540000.0,
+                39420000.0,
+                39420000.0,
+                39670000.0,
+                39160000.0,
+                39680000.0,
+                39170000.0,
+                39440000.0,
+                39190000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-poda4745c72_c200_48a5_88f7_b8266e66550c.slice/cri-containerd-f1176e0a5463344d1f8e99c469878a7b9328935affd9b025bf7f0577c3d4c725.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "f1176e0a5463344d1f8e99c469878a7b9328935affd9b025bf7f0577c3d4c725",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-f8fff8c86-4j5jb",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 47930000.0,
+              "max": 48440000.0,
+              "mean": 47830000.0,
+              "min": 46750000.0,
+              "points": [
+                46750000.0,
+                47650000.0,
+                47650000.0,
+                47660000.0,
+                47650000.0,
+                47660000.0,
+                47870000.0,
+                48130000.0,
+                47880000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-podd2b1f9f2_d4fe_4285_b12e_0ef089574465.slice/cri-containerd-912fcdf3e92ed9532242edf7088a843f14e7e3163c67d7e09bbfc1095b04123c.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "912fcdf3e92ed9532242edf7088a843f14e7e3163c67d7e09bbfc1095b04123c",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-f8fff8c86-jkf92",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 38860000.0,
+              "max": 39620000.0,
+              "mean": 35090000.0,
+              "min": 3572000.0,
+              "points": [
+                3572000.0,
+                38790000.0,
+                39070000.0,
+                38820000.0,
+                38830000.0,
+                39620000.0,
+                39110000.0,
+                39110000.0,
+                38860000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-podd805afd3_53dc_41d7_a470_fa862c2a8b47.slice/cri-containerd-485035531d4f3809ec29a9e6c59b30bf678c7e8c5b0cd86e18b2325b4f53f8bd.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "485035531d4f3809ec29a9e6c59b30bf678c7e8c5b0cd86e18b2325b4f53f8bd",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-f8fff8c86-ldftl",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 39410000.0,
+              "max": 39590000.0,
+              "mean": 38930000.0,
+              "min": 38200000.0,
+              "points": [
+                38200000.0,
+                38770000.0,
+                38770000.0,
+                39280000.0,
+                39020000.0,
+                38770000.0,
+                39330000.0,
+                38810000.0,
+                39070000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-poddb2b418e_7c9d_4202_9917_0ff7fb1cf40e.slice/cri-containerd-946b57585ddcae2771ac53ecfd823dce3dde816b6fe441d617a5c548517b9317.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "946b57585ddcae2771ac53ecfd823dce3dde816b6fe441d617a5c548517b9317",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-f8fff8c86-k5bdv",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 38110000.0,
+              "max": 38890000.0,
+              "mean": 38220000.0,
+              "min": 38110000.0,
+              "points": [
+                38370000.0,
+                38110000.0,
+                38110000.0,
+                38110000.0,
+                38110000.0,
+                38110000.0,
+                38370000.0,
+                38110000.0,
+                38110000.0
+              ]
+            },
+            {
+              "labels": {
+                "container": "app",
+                "endpoint": "https-metrics",
+                "id": "/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-podfe3e5d6e_b8d0_4261_a81a_cf43e3840512.slice/cri-containerd-253ab1f8bd59c05746d2bd32056ba739de82670602c57cafad95d27a71b3b937.scope",
+                "image": "ghcr.io/jahnavipamulapati/sample-app:8ecd7172976a16907110fcde9eee912d76fe32cc",
+                "instance": "172.18.0.3:10250",
+                "job": "kubelet",
+                "metrics_path": "/metrics/cadvisor",
+                "name": "253ab1f8bd59c05746d2bd32056ba739de82670602c57cafad95d27a71b3b937",
+                "namespace": "sample-app",
+                "node": "aipd-worker",
+                "pod": "sample-app-67bb6fcf4d-qdc2n",
+                "service": "monitoring-kube-prometheus-kubelet"
+              },
+              "last": 38880000.0,
+              "max": 38880000.0,
+              "mean": 38870000.0,
+              "min": 38860000.0,
+              "points": [
+                38860000.0,
+                38880000.0
+              ]
+            }
+          ],
+          "p95_latency_by_release": [
+            {
+              "labels": {
+                "rollouts_pod_template_hash": "67bb6fcf4d"
+              },
+              "last": 0.0475,
+              "max": 0.0475,
+              "mean": 0.0475,
+              "min": 0.0475,
+              "points": [
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475
+              ]
+            },
+            {
+              "labels": {
+                "rollouts_pod_template_hash": "f8fff8c86"
+              },
+              "last": 0.0475,
+              "max": 0.0475,
+              "mean": 0.0475,
+              "min": 0.0475,
+              "points": [
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475,
+                0.0475
+              ]
+            }
+          ],
+          "requests_per_second_by_status": [
+            {
+              "labels": {
+                "status": "200"
+              },
+              "last": 4.078,
+              "max": 4.689,
+              "mean": 4.374,
+              "min": 3.467,
+              "points": [
+                3.511,
+                4.556,
+                4.444,
+                4.6,
+                4.4,
+                4.6,
+                4.605,
+                3.467,
+                4.489
+              ]
+            },
+            {
+              "labels": {
+                "status": "500"
+              },
+              "last": 0.0,
+              "max": 0.9625,
+              "mean": 0.1115,
+              "min": 0.0,
+              "points": [
+                0.9188,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.6181,
+                0.0
+              ]
+            }
+          ]
+        },
+        "window": {
+          "end": "2026-12-25T14:46:25.664668+00:00",
+          "start": "2026-12-25T14:16:25.664668+00:00",
+          "step_seconds": 30
+        }
+      }
+    },
+    "incident": {
+      "alerts": [
+        {
+          "annotations": {
+            "description": "Argo Rollouts reports the sample-app rollout in phase Abort, Error or Timeout. The canary did not pass its analysis, or the rollout could not progress.",
+            "summary": "the sample-app rollout was aborted or failed"
+          },
+          "endsAt": "0001-01-01T00:00:00Z",
+          "fingerprint": "da9be22802e4ee74",
+          "generatorURL": "http://monitoring-kube-prometheus-prometheus.monitoring:9090/graph?g0.expr=max%28rollout_phase%7Bexported_namespace%3D%22sample-app%22%2Cname%3D%22sample-app%22%2Cphase%3D~%22Abort%7CError%7CTimeout%22%7D%29+%3D%3D+1&g0.tab=1",
+          "labels": {
+            "alertname": "SampleAppCanaryAborted",
+            "prometheus": "monitoring/monitoring-kube-prometheus-prometheus",
+            "severity": "page",
+            "slo": "release"
+          },
+          "startsAt": "2026-12-25T14:46:15.620000Z",
+          "status": "firing"
+        }
+      ],
+      "common_annotations": {
+        "description": "Argo Rollouts reports the sample-app rollout in phase Abort, Error or Timeout. The canary did not pass its analysis, or the rollout could not progress.",
+        "summary": "the sample-app rollout was aborted or failed"
+      },
+      "common_labels": {
+        "alertname": "SampleAppCanaryAborted",
+        "prometheus": "monitoring/monitoring-kube-prometheus-prometheus",
+        "severity": "page",
+        "slo": "release"
+      },
+      "firing": [
+        "SampleAppCanaryAborted"
+      ],
+      "group_key": "{}/{slo=~\".+\"}:{alertname=\"SampleAppCanaryAborted\"}",
+      "group_labels": {
+        "alertname": "SampleAppCanaryAborted"
+      },
+      "receiver": "incident-agent",
+      "status": "firing"
+    }
+  },
+  "context_status": "completed",
+  "diagnosis": {
+    "confidence": 0.95,
+    "evidence": [
+      {
+        "evidence_ref": "incident.alerts[0].annotations.summary",
+        "observation": "the sample-app rollout was aborted or failed",
+        "source": "alertmanager",
+        "supports_cause": true
+      },
+      {
+        "evidence_ref": "prometheus.by_release[0].error_ratio",
+        "observation": "1.0",
+        "source": "prometheus",
+        "supports_cause": true
+      },
+      {
+        "evidence_ref": "github.commits[0].patch.changes[3]",
+        "observation": "+ faults.errorRate: \"1\"",
+        "source": "github",
+        "supports_cause": true
+      }
+    ],
+    "likely_cause": "Release 1.0.4 introduced an error rate configuration of 1 causing 100% error ratio on the new release pods, leading to aborted canary analysis runs.",
+    "missing_information": [],
+    "proposed_remediation": {
+      "action": "rollback",
+      "namespace": "sample-app",
+      "requires_human_approval": true,
+      "rollout_name": "sample-app"
+    },
+    "recommended_actions": [
+      "Review the canary analysis failure details and metrics for sample-app.",
+      "Verify that the stable release is serving traffic successfully.",
+      "Approve the proposed rollout rollback to revert to the stable version."
+    ],
+    "requires_human_approval": true,
+    "severity": "high",
+    "summary": "The sample-app canary rollout failed due to high error rates introduced by the new release version 1.0.4 with an elevated error rate configuration."
+  },
+  "firing": [
+    "SampleAppCanaryAborted"
+  ],
+  "incident_id": "cfcfd442-43b9-4910-bc2e-152d50f07042",
+  "receivedAt": "2026-12-25T14:46:25.664006+00:00",
+  "status": "firing"
+}
