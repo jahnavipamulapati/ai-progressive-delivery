@@ -6,11 +6,11 @@ image:
   tag: 8ecd7172976a16907110fcde9eee912d76fe32cc
 
 app:
-  version: "1.0.3"
+  version: "1.0.4"
 
 # Fault toggles. These simulate a bad release when changed.
 faults:
-  errorRate: "0"
+  errorRate: "1"
   latencyMs: "0"
   leakKbPerRequest: "0"
   crashOnStart: "false"
