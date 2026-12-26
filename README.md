@@ -1,5 +1,9 @@
 # AI-assisted progressive delivery and incident response on Kubernetes
 
+[![Watch the demo video](docs/images/dashboard-approved.png)](https://youtu.be/B87wmxWPKMQ)
+
+**Demo video:** [watch the bad release get caught, rolled back and diagnosed on YouTube](https://youtu.be/B87wmxWPKMQ)
+
 A small platform on a local Kubernetes cluster that releases software safely and
 handles the failure case. A bad release is stopped by an automatic canary analysis,
 an alert fires, and an incident agent collects evidence, asks an AI model for a
