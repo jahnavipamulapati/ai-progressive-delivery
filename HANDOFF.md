@@ -37,15 +37,13 @@ project. Repository: `jahnavipamulapati/ai-progressive-delivery` (public).
 
 ## Day 15 status
 
-Done: the demo was recorded (run 7); incidents are marked resolved when the alert clears; the README, runbooks,
-rebuild test and these notes are written.
+Done: the demo was recorded (run 7) and uploaded to YouTube as Unlisted; the video is linked from the top of the
+README and the v1.0.0 release notes; the approved-state screenshot is in the README; incidents are marked resolved
+when the alert clears; the final secret scan was done; v1.0.0 is tagged and released; the README, runbooks, rebuild
+test and these notes are written. Resume bullets were drafted in chat from the measured numbers (not stored here).
 
 Left:
-1. Add a screenshot of the approved state to the README (`docs/images/`).
-2. Link the demo video from the README (upload it first; GitHub cannot play large videos inline).
-3. Cleanup: final secret scan, tag a release, re-read the README against the saved results.
-4. Draft resume bullets using only the measured numbers in `PROGRESS.md`.
-5. After that: the interview-preparation guide.
+1. The interview-preparation guide, built only from what was done and measured, with the limits stated honestly.
 
 Optional if time allows: re-run chaos scenarios 1 and 4 with the real agent; add a memory-leak alert rule;
 rate limit Gemini calls; test a real rollback PR with a fine-grained token limited to this repository (the

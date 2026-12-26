@@ -18,7 +18,7 @@ Last updated: 26 December 2026, after the Day 15 demo recording. For the exact c
 | 12 | Incidents and audit log saved to a volume; dashboard API | `store.py`, `main.py`, verified across a pod restart |
 | 13 | Dashboard served by the agent (approve or reject with an actor name); five more live runs recorded | `agent/incident_agent/static/`, `chaos/runs/` |
 | 14 | Destroy-and-rebuild test, results write-up, README, runbooks, handoff notes | `docs/rebuild-test.md`, `README.md`, `runbooks/` |
-| 15 | Demo recorded (run 7); incidents are marked resolved when the alert clears; final cleanup in progress | `chaos/runs/`, `agent/incident_agent/main.py` |
+| 15 | Demo recorded (run 7); incidents are marked resolved when the alert clears; v1.0.0 released with the demo video linked from the README | `chaos/runs/`, `agent/incident_agent/main.py` |
 
 ## Measured results
 
